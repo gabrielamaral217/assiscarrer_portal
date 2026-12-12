@@ -23,13 +23,20 @@ function normalizarBase(valor: string | undefined): string {
 
 const SRC = fileURLToPath(new URL("./src", import.meta.url));
 
+// Caminhos absolutos de propósito: o plugin resolve estes dois a partir do
+// process.cwd(). Subindo o dev server de outra pasta (ex.: o launch.json do
+// Claude), o routeTree.gen.ts saía com o import do router em caminho absoluto
+// da máquina, e o typecheck do CI quebrava.
+const ROUTES_DIR = fileURLToPath(new URL("./src/routes", import.meta.url));
+const ROUTE_TREE = fileURLToPath(new URL("./src/routeTree.gen.ts", import.meta.url));
+
 export default defineConfig((): UserConfig => {
   const plugins: PluginOption[] = [
     tailwindcss(),
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     tanstackStart({
       spa: { enabled: true },
-      router: { basepath: BASE_PATH },
+      router: { basepath: BASE_PATH, routesDirectory: ROUTES_DIR, generatedRouteTree: ROUTE_TREE },
     }),
     viteReact(),
   ];

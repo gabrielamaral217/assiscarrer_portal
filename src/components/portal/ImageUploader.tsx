@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,12 @@ export function ImageUploader({
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Quando o formulário que usa o uploader esvazia a lista (publicou ou cancelou),
+  // o aviso de arquivos recusados no envio anterior deixa de valer.
+  useEffect(() => {
+    if (value.length === 0) setErro(null);
+  }, [value.length]);
 
   async function enviar(files: FileList | null) {
     if (!files || files.length === 0) return;

@@ -68,5 +68,6 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
   `dist/client/_shell.html` para `index.html` e `404.html`, `node scripts/servir-dist.mjs`.
   No Git Bash o MSYS converte `/assiscarrer_portal/` em caminho do Windows: usar PowerShell
   ou `MSYS_NO_PATHCONV=1`.
-- Subir o dev server por ferramenta externa pode reescrever `src/routeTree.gen.ts` com import
-  absoluto; antes de commitar confira que a linha é `import type { getRouter } from './router.tsx'`.
+- `vite.config.ts` fixa `routesDirectory`/`generatedRouteTree` em caminho absoluto: o plugin resolve
+  pelo `process.cwd()` e, subindo de outra pasta, gravava o import do router com caminho da máquina.
+  Mesmo assim, antes de commitar confira que a linha é `import type { getRouter } from './router.tsx'`.
