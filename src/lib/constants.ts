@@ -1,3 +1,4 @@
+import type { Modulo } from "@/lib/acesso";
 import type {
   LeadStatus,
   ProjectStatus,
@@ -63,38 +64,22 @@ export const ROLE_LABEL: Record<UserRole, string> = {
   arquiteta: "Arquiteta",
 };
 
-/** Matriz de acesso por módulo — usado no servidor e no cliente (módulo puro). */
-export const ACCESS_MATRIX: Record<string, UserRole[]> = {
-  dashboard: ["admin", "marketing", "arquiteta"],
-  crm: ["admin", "marketing"],
-  propostas: ["admin", "marketing"],
-  analytics: ["admin", "marketing"],
-  relatorios: ["admin", "marketing"],
-  whatsapp: ["admin", "marketing"],
-  trabalho: ["admin", "marketing", "arquiteta"],
-  drive: ["admin", "marketing", "arquiteta"],
-  admin: ["admin"],
-};
-
-export function canAccess(role: UserRole, module: string): boolean {
-  return (ACCESS_MATRIX[module] ?? []).includes(role);
-}
-
 export type NavItem = {
-  href: string;
+  /** Caminho da rota no router (sem o basepath do Pages). */
+  to: string;
   label: string;
   icon: LucideIcon;
-  module: string;
+  modulo: Modulo;
 };
 
 export const NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, module: "dashboard" },
-  { href: "/crm", label: "CRM / Leads", icon: Users2, module: "crm" },
-  { href: "/propostas", label: "Propostas", icon: FileText, module: "propostas" },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, module: "analytics" },
-  { href: "/relatorios", label: "Relatórios", icon: FileBarChart, module: "relatorios" },
-  { href: "/whatsapp", label: "WhatsApp", icon: MessageCircle, module: "whatsapp" },
-  { href: "/trabalho", label: "Área de trabalho", icon: KanbanSquare, module: "trabalho" },
-  { href: "/drive", label: "Google Drive", icon: HardDrive, module: "drive" },
-  { href: "/admin", label: "Administração", icon: Settings, module: "admin" },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, modulo: "dashboard" },
+  { to: "/crm", label: "CRM / Leads", icon: Users2, modulo: "crm" },
+  { to: "/propostas", label: "Propostas", icon: FileText, modulo: "propostas" },
+  { to: "/analytics", label: "Analytics", icon: BarChart3, modulo: "analytics" },
+  { to: "/relatorios", label: "Relatórios", icon: FileBarChart, modulo: "relatorios" },
+  { to: "/whatsapp", label: "WhatsApp", icon: MessageCircle, modulo: "whatsapp" },
+  { to: "/trabalho", label: "Área de trabalho", icon: KanbanSquare, modulo: "trabalho" },
+  { to: "/drive", label: "Google Drive", icon: HardDrive, modulo: "drive" },
+  { to: "/admin", label: "Administração", icon: Settings, modulo: "admin" },
 ];

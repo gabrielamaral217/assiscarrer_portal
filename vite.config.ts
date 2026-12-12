@@ -1,0 +1,54 @@
+import { defineConfig, type PluginOption, type UserConfig } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
+import { fileURLToPath } from "node:url";
+
+// SPA estática para o GitHub Pages (mesmo molde do portal da Profix).
+//
+// Sem SSR: o servidor do TanStack só existe durante o build, para prerenderizar o
+// shell (`dist/client/_shell.html`). O que vai para o Pages é `dist/client`.
+//
+// VITE_BASE_PATH existe por causa do Pages: o site fica em /<repo>/, não na raiz
+// do domínio. Vite (`base`) e router (`basepath`) têm de concordar. Normalizado de
+// propósito: `repo`, `/repo` e `/repo/` dão no mesmo.
+const BASE_PATH = normalizarBase(process.env.VITE_BASE_PATH);
+
+function normalizarBase(valor: string | undefined): string {
+  const limpo = (valor ?? "").trim();
+  if (!limpo || limpo === "/") return "/";
+  return `/${limpo.replace(/^\/+|\/+$/g, "")}/`;
+}
+
+const SRC = fileURLToPath(new URL("./src", import.meta.url));
+
+export default defineConfig((): UserConfig => {
+  const plugins: PluginOption[] = [
+    tailwindcss(),
+    tsConfigPaths({ projects: ["./tsconfig.json"] }),
+    tanstackStart({
+      spa: { enabled: true },
+      router: { basepath: BASE_PATH },
+    }),
+    viteReact(),
+  ];
+
+  return {
+    base: BASE_PATH,
+    plugins,
+    resolve: {
+      alias: { "@": SRC },
+      // Duas cópias de react ou do react-query quebram os hooks em runtime.
+      dedupe: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+      ],
+    },
+    server: { host: "::", port: 3123 },
+  };
+});
