@@ -1,0 +1,8 @@
+project_id = "jpthihuwerepwnlsrxxv"
+
+# As duas functions exigem sessão do portal; o papel é conferido no roteador.
+[functions.analytics]
+verify_jwt = true
+
+[functions.drive]
+verify_jwt = true
