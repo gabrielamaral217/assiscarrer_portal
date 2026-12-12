@@ -1,7 +1,7 @@
 // Edge Function `drive`: lista arquivos presos à pasta DRIVE_ROOT_FOLDER_ID.
 import { ErroHttp, accessToken, chamarGoogle, exigirPapel, servir, type Acao } from "../_shared/mod.ts";
 import type { ListarArquivosEntrada, ListarArquivosSaida } from "../_shared/contratos/drive.ts";
-import { dentroDaRaiz } from "./raiz.ts";
+import { caminhoAteRaiz } from "./raiz.ts";
 
 const API = "https://www.googleapis.com/drive/v3/files";
 const MSG = "Falha ao consultar o Google Drive.";
@@ -38,23 +38,16 @@ const listarArquivos: Acao<ListarArquivosEntrada, ListarArquivosSaida> = async (
     return m;
   };
 
-  if (
-    folderId !== raiz &&
-    !(await dentroDaRaiz(folderId, raiz, async (id) => (await meta(id)).parents ?? []))
-  )
-    throw new ErroHttp(403, "Pasta fora da área do portal.");
+  // Uma única subida decide o 403 e monta o caminho: só a cadeia confirmada até a raiz.
+  const cadeia = await caminhoAteRaiz(folderId, raiz, async (id) => (await meta(id)).parents ?? []);
+  if (!cadeia) throw new ErroHttp(403, "Pasta fora da área do portal.");
 
   const pasta = await meta(folderId);
 
   // Caminho = ancestrais de `pasta`, da raiz até o pai imediato (vazio na raiz).
-  const caminho: { id: string; nome: string }[] = [];
-  let atual = pasta;
-  for (let i = 0; i < 20 && atual.id !== raiz; i++) {
-    const paiId = (atual.parents ?? []).find((p) => metas.has(p)) ?? atual.parents?.[0];
-    if (!paiId) break;
-    atual = await meta(paiId);
-    caminho.unshift({ id: atual.id, nome: atual.name });
-  }
+  const caminho = await Promise.all(
+    cadeia.slice(0, -1).map(async (id) => ({ id, nome: (await meta(id)).name })),
+  );
 
   const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
   const fields = encodeURIComponent("files(id,name,mimeType,webViewLink,modifiedTime)");

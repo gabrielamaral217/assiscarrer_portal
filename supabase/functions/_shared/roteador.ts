@@ -1,6 +1,7 @@
 // Despachante de ações de uma Edge Function.
 // Contrato: POST { acao, dados } -> 200 { resultado } | { erro } com status.
 import { autenticar, ErroHttp, type Contexto } from "./contexto.ts";
+import { buscarAcao } from "./acoes.ts";
 
 // PORTAL_ORIGIN aceita lista separada por vírgula (Pages + localhost de dev).
 // Sem a variável, `*`.
@@ -46,7 +47,7 @@ export function servir(acoes: Record<string, Acao<never, unknown>>) {
     try {
       const corpo = (await req.json()) as { acao?: string; dados?: unknown };
       acao = corpo.acao ?? "";
-      const handler = acoes[acao];
+      const handler = buscarAcao(acoes, acao);
       if (!handler) return responder({ erro: `Ação desconhecida: ${acao}` }, 404);
 
       const ctx = await autenticar(req);

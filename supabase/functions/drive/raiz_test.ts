@@ -31,3 +31,21 @@ Deno.test("limite de 20 níveis", async () => {
   assertEquals(await dentroDaRaiz("n10", "raiz", fundo), true);
   assertEquals(await dentroDaRaiz("n40", "raiz", fundo), false);
 });
+
+import { caminhoAteRaiz } from "./raiz.ts";
+
+Deno.test("caminhoAteRaiz: multi-parent usa só a cadeia que chega à raiz", async () => {
+  const t: Record<string, string[]> = {
+    pasta: ["fora", "dentro"],
+    fora: ["topo"],
+    dentro: ["raiz"],
+    topo: [],
+  };
+  const p = (id: string) => Promise.resolve(t[id] ?? []);
+  assertEquals(await caminhoAteRaiz("pasta", "raiz", p), ["raiz", "dentro", "pasta"]);
+});
+Deno.test("caminhoAteRaiz: fora da raiz é null; a raiz é ela mesma", async () => {
+  assertEquals(await caminhoAteRaiz("irma", "raiz", pais), null);
+  assertEquals(await caminhoAteRaiz("raiz", "raiz", pais), ["raiz"]);
+  assertEquals(await caminhoAteRaiz("neta", "raiz", pais), ["raiz", "filha", "neta"]);
+});
