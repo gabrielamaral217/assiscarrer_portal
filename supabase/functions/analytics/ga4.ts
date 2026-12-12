@@ -36,7 +36,7 @@ export async function consultarGa4(inicio: string, fim: string): Promise<Ga4Said
         { name: "activeUsers" },
         { name: "sessions" },
         { name: "screenPageViews" },
-        { name: "conversions" },
+        { name: "keyEvents" }, // antigo `conversions`; o contrato segue `conversoes`
       ],
     }),
     rodar({

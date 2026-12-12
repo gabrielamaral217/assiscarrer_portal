@@ -1,6 +1,6 @@
 // Edge Function `analytics`: GA4, Google Ads e geração de relatório.
 import { ErroHttp, exigirPapel, servir, type Acao } from "../_shared/mod.ts";
-import { exigirData } from "../_shared/datas.ts";
+import { exigirData, proximoDia } from "../_shared/datas.ts";
 import type {
   AdsEntrada,
   AdsSaida,
@@ -33,8 +33,9 @@ const gerarRelatorio: Acao<GerarRelatorioEntrada, GerarRelatorioSaida> = async (
   const { data: leads, error: erroLeads } = await ctx.supabase
     .from("leads")
     .select("status, origem, valor_estimado")
-    .gte("created_at", inicio)
-    .lte("created_at", `${fim}T23:59:59`);
+    // Dias de Brasília (UTC-3 fixo: o Brasil não tem horário de verão desde 2019).
+    .gte("created_at", `${inicio}T00:00:00-03:00`)
+    .lt("created_at", `${proximoDia(fim)}T00:00:00-03:00`);
   if (erroLeads) throw new ErroHttp(400, erroLeads.message);
 
   // GA4 nunca impede de salvar: sem configuração ou com erro, segue com `ga4: null`.

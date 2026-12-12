@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Modal } from "@/components/portal/Modal";
@@ -27,6 +27,9 @@ export function LeadModal({
 }) {
   const qc = useQueryClient();
   const [erro, setErro] = useState<string | null>(null);
+
+  // Ao abrir ou fechar o modal, o erro anterior some.
+  useEffect(() => setErro(null), [aberto, lead]);
 
   const salvar = useMutation({
     mutationFn: async (fd: FormData) => {

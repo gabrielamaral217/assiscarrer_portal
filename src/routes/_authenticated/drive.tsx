@@ -54,10 +54,12 @@ function Drive() {
             </p>
           ) : projetos.data.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {projetos.data.map((p) => (
+              {projetos.data
+                .filter((p) => p.drive_folder_url?.startsWith("https://"))
+                .map((p) => (
                 <a
                   key={p.id}
-                  href={p.drive_folder_url ?? "#"}
+                  href={p.drive_folder_url ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:shadow-md"
@@ -142,9 +144,15 @@ function Drive() {
                       {conteudo}
                     </button>
                   ) : (
-                    <a key={f.id} href={f.link} target="_blank" rel="noopener noreferrer" className={cls}>
-                      {conteudo}
-                    </a>
+                    f.link ? (
+                      <a key={f.id} href={f.link} target="_blank" rel="noopener noreferrer" className={cls}>
+                        {conteudo}
+                      </a>
+                    ) : (
+                      <div key={f.id} className={cls}>
+                        {conteudo}
+                      </div>
+                    )
                   );
                 })}
                 {arquivos.data.arquivos.length === 0 && (

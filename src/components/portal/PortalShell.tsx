@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Sidebar } from "@/components/portal/Sidebar";
@@ -7,9 +8,11 @@ import { Sidebar } from "@/components/portal/Sidebar";
 export function PortalShell({ children }: { children: ReactNode }) {
   const { profile } = useRouteContext({ from: "/_authenticated" });
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   async function sair() {
     await supabase.auth.signOut();
+    queryClient.clear();
     await navigate({ to: "/login" });
   }
 

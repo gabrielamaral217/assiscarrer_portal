@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Modal } from "@/components/portal/Modal";
@@ -35,6 +35,9 @@ export function ProposalModal({
 }) {
   const qc = useQueryClient();
   const [erro, setErro] = useState<string | null>(null);
+
+  // Ao abrir ou fechar o modal, o erro anterior some.
+  useEffect(() => setErro(null), [aberto, proposta]);
   const c = lerConteudo(proposta);
   const leadsOrdenados = [...leads].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 

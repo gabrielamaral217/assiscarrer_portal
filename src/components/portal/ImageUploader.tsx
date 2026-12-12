@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 const BUCKET = "project-images";
+const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Envia imagens para o bucket público `project-images` e devolve as URLs públicas. */
 export function ImageUploader({
@@ -29,8 +30,16 @@ export function ImageUploader({
       const enviadas: string[] = [];
       const falhas: string[] = [];
       for (const file of Array.from(files)) {
+        if (!file.type.startsWith("image/")) {
+          falhas.push(`${file.name}: o arquivo não é uma imagem`);
+          continue;
+        }
+        if (file.size > MAX_BYTES) {
+          falhas.push(`${file.name}: a imagem passa de 10 MB`);
+          continue;
+        }
         const partes = file.name.split(".");
-        const ext = partes.length > 1 ? partes.pop() : "jpg";
+        const ext = (partes.length > 1 ? partes[partes.length - 1] : "").toLowerCase() || "jpg";
         const caminho = `${crypto.randomUUID()}.${ext}`;
         const { error } = await supabase.storage
           .from(BUCKET)

@@ -7,3 +7,5 @@ export function exigirData(valor: unknown, nome: string): string {
     throw new ErroHttp(400, `Data inválida: ${nome}.`);
   return s;
 }
+
+export { proximoDia } from "./dias.ts";

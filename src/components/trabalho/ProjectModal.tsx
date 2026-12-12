@@ -50,6 +50,8 @@ export function ProjectModal({
         capa_url: capa[0] ?? null,
       };
       if (!payload.nome) throw new Error("Informe o nome do projeto.");
+      if (payload.drive_folder_url && !payload.drive_folder_url.startsWith("https://"))
+        throw new Error("O link da pasta do Drive deve começar com https://.");
       const { error } = projeto
         ? await supabase.from("projects").update(payload).eq("id", projeto.id)
         : await supabase.from("projects").insert(payload);

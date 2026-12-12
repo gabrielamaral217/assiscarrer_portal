@@ -17,7 +17,7 @@ npm run test       # vitest
 npm run typecheck
 npm run build      # gera dist/client (_shell.html + assets)
 ```
-Env (`.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_BASE_PATH`
+Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_BASE_PATH`
 (`/assiscarrer_portal/` no Pages, `/` local).
 
 ## Acesso / papéis
@@ -42,8 +42,15 @@ Env (`.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_
 - `src/routes/_authenticated/*` — área autenticada (PortalShell). `src/routes/login.tsx` — público.
 - `src/components/{ui,portal}` — shadcn e moldura. `src/lib` — acesso, guarda, constants, utils, types.
 
-## Integrações (env em `.env.local`)
-- GA4 Data API + Google Ads API (analytics), Google Drive (projetos). Tokens a preencher.
+## Integrações
+- GA4 Data API + Google Ads API (função `analytics`) e Google Drive (função `drive`) rodam só nas
+  Edge Functions. As credenciais Google e `DRIVE_ROOT_FOLDER_ID` são **secrets das Edge Functions**,
+  definidos com `supabase secrets set NOME=valor`; nunca vão para `.env.local`, para o front ou o git.
+- Secrets usados em `supabase/functions`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `GOOGLE_REFRESH_TOKEN`, `GA4_PROPERTY_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`,
+  `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `DRIVE_ROOT_FOLDER_ID`, `PORTAL_ORIGIN`. (`SUPABASE_URL`,
+  `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase injeta sozinho.)
+- Sem secret configurado, a integração responde `configurado: false` em vez de falhar.
 - WhatsApp: planejado p/ fase futura.
 
 ## Convenções

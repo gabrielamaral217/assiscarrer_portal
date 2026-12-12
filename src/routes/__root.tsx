@@ -115,12 +115,13 @@ function RootComponent() {
         primeiro = false;
         return;
       }
+      if (evento === "SIGNED_OUT") queryClient.clear(); // dados do usuário anterior não ficam em cache
       if (evento === "SIGNED_IN" || evento === "SIGNED_OUT" || evento === "USER_UPDATED") {
         router.invalidate();
       }
     });
     return () => data.subscription.unsubscribe();
-  }, [router]);
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
