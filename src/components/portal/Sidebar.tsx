@@ -1,3 +1,4 @@
+import type { FileRoutesByTo } from "@/routeTree.gen";
 import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { canAccess } from "@/lib/acesso";
@@ -21,9 +22,9 @@ export function Sidebar({ profile, onSair }: { profile: Profile; onSair: () => v
           return (
             <Link
               key={item.to}
-              // As rotas dos módulos entram nas tasks seguintes; até lá o tipo do
-              // router só conhece "/".
-              to={item.to as "/"}
+              // NAV traz rotas que ainda não existem; o cast fica restrito às rotas
+              // já registradas (some quando todas as tasks entrarem).
+              to={item.to as keyof FileRoutesByTo}
               activeOptions={{ exact: item.to === "/" }}
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition hover:bg-muted"
               activeProps={{
