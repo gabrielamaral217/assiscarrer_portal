@@ -6,7 +6,7 @@ type ProjetoMin = Pick<Project, "status" | "data_entrega" | "nome" | "id">;
 
 const FECHADOS: LeadStatus[] = ["ganho", "perdido"];
 
-function isoLocal(d: Date) {
+export function isoLocal(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const dia = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${dia}`;
