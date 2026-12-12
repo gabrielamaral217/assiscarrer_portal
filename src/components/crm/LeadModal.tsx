@@ -8,17 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { LEAD_PIPELINE, LEAD_STATUS } from "@/lib/constants";
+import { numeroBR, valorParaCampo } from "@/lib/numero";
 import type { Lead, LeadStatus } from "@/lib/types/database";
 
 const selectCls =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
-/** "1.234,56" -> 1234.56; vazio ou inválido -> null. */
-export function numeroBR(v: string): number | null {
-  const s = v.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
-  const n = parseFloat(s);
-  return Number.isNaN(n) ? null : n;
-}
 
 export function LeadModal({
   aberto,
@@ -132,7 +126,7 @@ export function LeadModal({
               id="valor_estimado"
               name="valor_estimado"
               inputMode="decimal"
-              defaultValue={lead?.valor_estimado ?? ""}
+              defaultValue={valorParaCampo(lead?.valor_estimado)}
             />
           </div>
         </div>
