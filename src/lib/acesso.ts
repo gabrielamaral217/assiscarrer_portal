@@ -38,3 +38,8 @@ export function destinoAposLogin(
 ): "portal" | "desativado" {
   return perfil?.ativo ? "portal" : "desativado";
 }
+
+/** Criar, editar e excluir projeto: só admin e marketing (espelha o RLS de `projects`). */
+export function canEditarProjeto(role: UserRole): boolean {
+  return role === "admin" || role === "marketing";
+}

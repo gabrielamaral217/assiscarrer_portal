@@ -15,6 +15,8 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedPropostasIndexRouteImport } from './routes/_authenticated/propostas.index'
 import { Route as AuthenticatedPropostasIdRouteImport } from './routes/_authenticated/propostas.$id'
+import { Route as AuthenticatedTrabalhoIndexRouteImport } from './routes/_authenticated/trabalho.index'
+import { Route as AuthenticatedTrabalhoIdRouteImport } from './routes/_authenticated/trabalho.$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -47,20 +49,35 @@ const AuthenticatedPropostasIdRoute =
     path: '/propostas/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTrabalhoIndexRoute =
+  AuthenticatedTrabalhoIndexRouteImport.update({
+    id: '/trabalho/',
+    path: '/trabalho/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTrabalhoIdRoute = AuthenticatedTrabalhoIdRouteImport.update({
+  id: '/trabalho/$id',
+  path: '/trabalho/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
   '/propostas/': typeof AuthenticatedPropostasIndexRoute
+  '/trabalho/': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/': typeof AuthenticatedIndexRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
   '/propostas': typeof AuthenticatedPropostasIndexRoute
+  '/trabalho': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,13 +86,29 @@ export interface FileRoutesById {
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/_authenticated/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
   '/_authenticated/propostas/': typeof AuthenticatedPropostasIndexRoute
+  '/_authenticated/trabalho/': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/crm' | '/propostas/$id' | '/propostas/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/crm'
+    | '/propostas/$id'
+    | '/trabalho/$id'
+    | '/propostas/'
+    | '/trabalho/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/crm' | '/' | '/propostas/$id' | '/propostas'
+  to:
+    | '/login'
+    | '/crm'
+    | '/'
+    | '/propostas/$id'
+    | '/trabalho/$id'
+    | '/propostas'
+    | '/trabalho'
   id:
     | '__root__'
     | '/_authenticated'
@@ -83,7 +116,9 @@ export interface FileRouteTypes {
     | '/_authenticated/crm'
     | '/_authenticated/'
     | '/_authenticated/propostas/$id'
+    | '/_authenticated/trabalho/$id'
     | '/_authenticated/propostas/'
+    | '/_authenticated/trabalho/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,6 +170,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPropostasIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/trabalho/': {
+      id: '/_authenticated/trabalho/'
+      path: '/trabalho'
+      fullPath: '/trabalho/'
+      preLoaderRoute: typeof AuthenticatedTrabalhoIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/trabalho/$id': {
+      id: '/_authenticated/trabalho/$id'
+      path: '/trabalho/$id'
+      fullPath: '/trabalho/$id'
+      preLoaderRoute: typeof AuthenticatedTrabalhoIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -142,14 +191,18 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedPropostasIdRoute: typeof AuthenticatedPropostasIdRoute
+  AuthenticatedTrabalhoIdRoute: typeof AuthenticatedTrabalhoIdRoute
   AuthenticatedPropostasIndexRoute: typeof AuthenticatedPropostasIndexRoute
+  AuthenticatedTrabalhoIndexRoute: typeof AuthenticatedTrabalhoIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedPropostasIdRoute: AuthenticatedPropostasIdRoute,
+  AuthenticatedTrabalhoIdRoute: AuthenticatedTrabalhoIdRoute,
   AuthenticatedPropostasIndexRoute: AuthenticatedPropostasIndexRoute,
+  AuthenticatedTrabalhoIndexRoute: AuthenticatedTrabalhoIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -163,7 +216,7 @@ export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
+import type { getRouter } from '../../../../../../Documents/claude/assiscarrer/assiscarrer_portal/src/router.tsx'
 import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, destinoAposLogin, type Modulo } from "@/lib/acesso";
+import { canAccess, canEditarProjeto, destinoAposLogin, type Modulo } from "@/lib/acesso";
 
 describe("canAccess", () => {
   it("arquiteta só entra nos módulos de trabalho", () => {
@@ -33,5 +33,13 @@ describe("destinoAposLogin", () => {
   });
   it("sem perfil nunca entra", () => {
     expect(destinoAposLogin(null)).toBe("desativado");
+  });
+});
+
+describe("canEditarProjeto", () => {
+  it("só admin e marketing criam, editam e excluem projeto", () => {
+    expect(canEditarProjeto("admin")).toBe(true);
+    expect(canEditarProjeto("marketing")).toBe(true);
+    expect(canEditarProjeto("arquiteta")).toBe(false);
   });
 });

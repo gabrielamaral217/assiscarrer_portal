@@ -87,8 +87,8 @@ function Dashboard() {
               {r.proximasEntregas.map((p) => (
                 <li key={p.id}>
                   <Link
-                    // /trabalho/$id entra na Task 3; até lá o tipo do router não o conhece.
-                    to={`/trabalho/${p.id}` as "/"}
+                    to="/trabalho/$id"
+                    params={{ id: p.id }}
                     className="flex items-center justify-between gap-4 py-3 hover:opacity-80"
                   >
                     <div>
