@@ -34,11 +34,13 @@ function Login() {
         setErro("E-mail ou senha inválidos.");
         return;
       }
-      const { data: profile } = await supabase
+      const { data: profile, error: erroPerfil } = await supabase
         .from("profiles")
         .select("ativo")
         .eq("id", data.user.id)
         .maybeSingle();
+      // Falha na consulta não é "desativado": cai no catch ("Não foi possível entrar").
+      if (erroPerfil) throw erroPerfil;
       if (destinoAposLogin(profile) === "desativado") {
         await supabase.auth.signOut();
         await navigate({ to: "/login", search: { motivo: "desativado" } });

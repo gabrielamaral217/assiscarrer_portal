@@ -19,7 +19,13 @@ export const Route = createFileRoute("/_authenticated")({
       getUser: () => supabase.auth.getUser(),
       signOut: () => supabase.auth.signOut(),
       buscarPerfil: async (id) => {
-        const { data } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        // Falha de rede/RLS não é "desativado": propaga para o errorComponent.
+        if (error) throw error;
         return (data as Profile | null) ?? null;
       },
     }),

@@ -53,6 +53,16 @@ describe("carregarContexto", () => {
     expect(isRedirect(e)).toBe(true);
   });
 
+  it("falha ao buscar o perfil propaga o erro e NÃO encerra a sessão", async () => {
+    const signOut = vi.fn(async () => undefined);
+    const falha = new Error("rede");
+    const e = await capturar(() =>
+      carregarContexto(auth({ signOut, buscarPerfil: async () => { throw falha; } })),
+    );
+    expect(e).toBe(falha);
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
   it("usuário ativo entra com user e profile", async () => {
     const ctx = await carregarContexto(auth({}));
     expect(ctx.user.id).toBe("u1");
