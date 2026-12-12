@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Um deploy por vez; cancelar no meio deixaria o Pages num estado intermediário.
 concurrency:
@@ -38,6 +36,16 @@ jobs:
           npm run test
           npm run typecheck
 
+      - name: Conferir variáveis do Supabase
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Defina as variables VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em Settings > Secrets and variables > Actions > Variables. Sem elas o portal publicado não alcança o Supabase."
+            exit 1
+          fi
+
       - name: Build
         env:
           # O site fica em https://gabrielamaral217.github.io/<repo>/ (prefixo no
@@ -54,7 +62,7 @@ jobs:
         # O TanStack grava o shell como _shell.html. O Pages quer index.html e serve
         # 404.html para todo caminho que não é arquivo: é assim que um SPA sem
         # servidor tem deep link (/trabalho/<id> abre o 404.html e o router monta a
-        # tela). .nojekyll é obrigatório: sem ele o Pages ignora o que começa com "_".
+        # tela). O .nojekyll é só precaução: o deploy-pages não roda Jekyll.
         run: |
           cp dist/client/_shell.html dist/client/index.html
           cp dist/client/_shell.html dist/client/404.html
@@ -68,6 +76,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

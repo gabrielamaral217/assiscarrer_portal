@@ -50,7 +50,13 @@ Env (`.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_
 - UI e textos em **pt-BR**. Cores da marca: navy `#1c2d40`, terracota `#a96d3e`, areia `#f5f0eb`.
 
 ## Publicação
-- Pages (`.github/workflows/pages.yml`) e Edge Functions (`functions.yml`) rodam no push para `main`.
+- Pages (`.github/workflows/pages.yml`) roda em todo push para `main`; Edge Functions
+  (`functions.yml`) só quando muda `supabase/functions/**`, `supabase/config.toml` ou o próprio
+  workflow (ou manualmente).
+- GitHub, variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_REF`
+  (opcionais: `PORTAL_BASE_PATH`, `PORTAL_URL`). Secret: `SUPABASE_ACCESS_TOKEN`.
+- Secrets das Edge Functions (`PORTAL_ORIGIN`, os do Google, `DRIVE_ROOT_FOLDER_ID`) entram por
+  `supabase secrets set`, nunca em arquivos.
 - Teste local do build estático: `VITE_BASE_PATH=/assiscarrer_portal/ npm run build`, copiar
   `dist/client/_shell.html` para `index.html` e `404.html`, `node scripts/servir-dist.mjs`.
   No Git Bash o MSYS converte `/assiscarrer_portal/` em caminho do Windows: usar PowerShell

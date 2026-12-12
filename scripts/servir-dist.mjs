@@ -36,7 +36,13 @@ createServer(async (req, res) => {
   let status = 200;
 
   if (url.pathname.startsWith(PREFIXO)) {
-    const relativo = decodeURIComponent(url.pathname.slice(PREFIXO.length));
+    let relativo;
+    try {
+      relativo = decodeURIComponent(url.pathname.slice(PREFIXO.length));
+    } catch {
+      res.writeHead(400).end("caminho inválido");
+      return;
+    }
     const caminho = normalize(join(RAIZ, relativo));
     if (caminho === RAIZ || caminho.startsWith(RAIZ + sep)) {
       alvo =
@@ -54,4 +60,4 @@ createServer(async (req, res) => {
   }
   res.writeHead(status, { "content-type": TIPOS[extname(alvo)] ?? "application/octet-stream" });
   res.end(await readFile(alvo));
-}).listen(PORTA, () => console.log(`http://localhost:${PORTA}${PREFIXO}  (raiz: ${RAIZ})`));
+}).listen(PORTA, "127.0.0.1", () => console.log(`http://localhost:${PORTA}${PREFIXO}  (raiz: ${RAIZ})`));

@@ -18,3 +18,5 @@ npm-debug.log*
 # env files
 .env*
 !.env.example
+
+supabase/.temp/
