@@ -126,7 +126,7 @@
   }
 }
 
-/* ===== Impressão / PDF (relatórios) ===== */
+/* ===== Impressão / PDF (relatórios e propostas) ===== */
 @media print {
   aside,
   .no-print {

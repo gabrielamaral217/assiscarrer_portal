@@ -13,6 +13,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
+import { Route as AuthenticatedPropostasIndexRouteImport } from './routes/_authenticated/propostas.index'
+import { Route as AuthenticatedPropostasIdRouteImport } from './routes/_authenticated/propostas.$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -33,16 +35,32 @@ const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPropostasIndexRoute =
+  AuthenticatedPropostasIndexRouteImport.update({
+    id: '/propostas/',
+    path: '/propostas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPropostasIdRoute =
+  AuthenticatedPropostasIdRouteImport.update({
+    id: '/propostas/$id',
+    path: '/propostas/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/crm': typeof AuthenticatedCrmRoute
+  '/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/propostas/': typeof AuthenticatedPropostasIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/': typeof AuthenticatedIndexRoute
+  '/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/propostas': typeof AuthenticatedPropostasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,18 +68,22 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/propostas/$id': typeof AuthenticatedPropostasIdRoute
+  '/_authenticated/propostas/': typeof AuthenticatedPropostasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/crm'
+  fullPaths: '/' | '/login' | '/crm' | '/propostas/$id' | '/propostas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/crm' | '/'
+  to: '/login' | '/crm' | '/' | '/propostas/$id' | '/propostas'
   id:
     | '__root__'
     | '/_authenticated'
     | '/login'
     | '/_authenticated/crm'
     | '/_authenticated/'
+    | '/_authenticated/propostas/$id'
+    | '/_authenticated/propostas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -99,17 +121,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCrmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/propostas/': {
+      id: '/_authenticated/propostas/'
+      path: '/propostas'
+      fullPath: '/propostas/'
+      preLoaderRoute: typeof AuthenticatedPropostasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/propostas/$id': {
+      id: '/_authenticated/propostas/$id'
+      path: '/propostas/$id'
+      fullPath: '/propostas/$id'
+      preLoaderRoute: typeof AuthenticatedPropostasIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedPropostasIdRoute: typeof AuthenticatedPropostasIdRoute
+  AuthenticatedPropostasIndexRoute: typeof AuthenticatedPropostasIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedPropostasIdRoute: AuthenticatedPropostasIdRoute,
+  AuthenticatedPropostasIndexRoute: AuthenticatedPropostasIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

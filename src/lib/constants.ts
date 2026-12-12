@@ -51,6 +51,14 @@ export const PROPOSAL_STATUS: Record<ProposalStatus, { label: string; color: str
   recusada: { label: "Recusada", color: "#e03131" },
 };
 
+/** Formato do JSON `proposals.conteudo` (os campos podem faltar em propostas antigas). */
+export type ConteudoProposta = {
+  cliente?: string;
+  escopo?: string;
+  prazo?: string;
+  condicoes?: string;
+};
+
 export const TASK_STATUS: Record<TaskStatus, { label: string; color: string }> = {
   a_fazer: { label: "A fazer", color: "#868e96" },
   fazendo: { label: "Fazendo", color: "#1971c2" },
