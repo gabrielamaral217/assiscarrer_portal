@@ -48,3 +48,12 @@ Env (`.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_
 
 ## Convenções
 - UI e textos em **pt-BR**. Cores da marca: navy `#1c2d40`, terracota `#a96d3e`, areia `#f5f0eb`.
+
+## Publicação
+- Pages (`.github/workflows/pages.yml`) e Edge Functions (`functions.yml`) rodam no push para `main`.
+- Teste local do build estático: `VITE_BASE_PATH=/assiscarrer_portal/ npm run build`, copiar
+  `dist/client/_shell.html` para `index.html` e `404.html`, `node scripts/servir-dist.mjs`.
+  No Git Bash o MSYS converte `/assiscarrer_portal/` em caminho do Windows: usar PowerShell
+  ou `MSYS_NO_PATHCONV=1`.
+- Subir o dev server por ferramenta externa pode reescrever `src/routeTree.gen.ts` com import
+  absoluto; antes de commitar confira que a linha é `import type { getRouter } from './router.tsx'`.

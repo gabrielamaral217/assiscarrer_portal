@@ -1,0 +1,48 @@
+# Publica as Edge Functions do Supabase (analytics e drive).
+#
+# Separado do Pages: front e back têm ciclos diferentes, e um erro de build do front
+# não pode impedir a correção de uma função (nem o contrário).
+name: Edge Functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+      - ".github/workflows/functions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # --node-modules-dir=none: existe package.json na raiz (o do front). Sem a flag
+      # o Deno procura as dependências em node_modules, que o runner não instalou; as
+      # funções resolvem tudo por npm:/jsr:.
+      - name: Testes
+        run: deno test --node-modules-dir=none supabase/functions
+
+      - name: Typecheck
+        run: deno check --node-modules-dir=none supabase/functions/*/index.ts
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+
+      - name: Deploy
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        # --use-api dispensa Docker. O verify_jwt de cada função vem do config.toml.
+        run: |
+          supabase functions deploy analytics --project-ref ${{ vars.SUPABASE_PROJECT_REF }} --use-api
+          supabase functions deploy drive --project-ref ${{ vars.SUPABASE_PROJECT_REF }} --use-api
