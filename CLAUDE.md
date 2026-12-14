@@ -19,7 +19,7 @@ npm run build      # gera dist/client (_shell.html + assets)
 node scripts/sql-teste.mjs <arquivos.sql>   # roda SQL em produção dentro de begin…rollback (não grava)
 ```
 O token da Management API vem de `SUPABASE_ACCESS_TOKEN` (variável de ambiente); nunca imprimir.
-Testes do banco: `supabase/tests/projetos_e_fila.sql` e `supabase/tests/ajustes_fila.sql`.
+Testes do banco: `supabase/tests/*.sql` (cada um diz qual migration testa).
 Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_BASE_PATH`
 (`/assiscarrer_portal/` no Pages, `/` local).
 
@@ -38,7 +38,8 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
 
 ## Banco
 - Schema versionado em `supabase/migrations/` — toda mudança de banco entra como migration.
-- Tabelas: `profiles, leads, proposals, projects, project_updates, tasks, reports, integrations`.
+- Tabelas: `profiles, leads, proposals, projects, project_updates, tasks, reports, integrations`,
+  `google_conexao`, `google_conexao_estado`.
 - `projects`: `etapa` (medicao_briefing … entregue, pausado), `rodada`, `caminho_rede`.
   `tasks` = demandas da fila: tipo, prioridade, `data_revisao`, `data_cliente`, `observacao`,
   `concluida_em` (preenchida pelo trigger, não pelo cliente).
@@ -70,6 +71,12 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
   `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `DRIVE_ROOT_FOLDER_ID`, `PORTAL_ORIGIN`. (`SUPABASE_URL`,
   `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase injeta sozinho.)
 - Sem secret configurado, a integração responde `configurado: false` em vez de falhar.
+- **Drive conectado pelo portal** (Administração → Google Drive): o admin faz login no Google e
+  escolhe a pasta raiz. O refresh token fica em `google_conexao` (RLS sem policy: só service role);
+  o estado anti-CSRF em `google_conexao_estado` (10 min, uso único). O Google volta para a function
+  `drive-retorno` (`verify_jwt = false`). A conexão do portal tem prioridade sobre
+  `GOOGLE_REFRESH_TOKEN` + `DRIVE_ROOT_FOLDER_ID`; o Analytics continua só com os secrets.
+  Precisa de `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; passo a passo em `docs/guia-conectar-drive.md`.
 - WhatsApp: planejado p/ fase futura.
 
 ## Convenções
