@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ProjectModal } from "@/components/trabalho/ProjectModal";
-import { chavesProjeto } from "@/components/trabalho/equipe";
+import { ProjectModal } from "@/components/projetos/ProjectModal";
+import { chavesProjeto } from "@/components/projetos/equipe";
 import { supabase } from "@/integrations/supabase/client";
 import type { Profile, Project } from "@/lib/types/database";
 

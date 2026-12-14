@@ -16,6 +16,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
+import { Route as AuthenticatedFilaRouteImport } from './routes/_authenticated/fila'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
 import { Route as AuthenticatedPropostasIndexRouteImport } from './routes/_authenticated/propostas.index'
 import { Route as AuthenticatedPropostasIdRouteImport } from './routes/_authenticated/propostas.$id'
@@ -56,6 +57,11 @@ const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
 const AuthenticatedDriveRoute = AuthenticatedDriveRouteImport.update({
   id: '/drive',
   path: '/drive',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFilaRoute = AuthenticatedFilaRouteImport.update({
+  id: '/fila',
+  path: '/fila',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/drive': typeof AuthenticatedDriveRoute
+  '/fila': typeof AuthenticatedFilaRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
   '/relatorios/$id': typeof AuthenticatedRelatoriosIdRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/drive': typeof AuthenticatedDriveRoute
+  '/fila': typeof AuthenticatedFilaRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/': typeof AuthenticatedIndexRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/drive': typeof AuthenticatedDriveRoute
+  '/_authenticated/fila': typeof AuthenticatedFilaRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/propostas/$id': typeof AuthenticatedPropostasIdRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/crm'
     | '/drive'
+    | '/fila'
     | '/whatsapp'
     | '/propostas/$id'
     | '/relatorios/$id'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/crm'
     | '/drive'
+    | '/fila'
     | '/whatsapp'
     | '/'
     | '/propostas/$id'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analytics'
     | '/_authenticated/crm'
     | '/_authenticated/drive'
+    | '/_authenticated/fila'
     | '/_authenticated/whatsapp'
     | '/_authenticated/'
     | '/_authenticated/propostas/$id'
@@ -251,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDriveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fila': {
+      id: '/_authenticated/fila'
+      path: '/fila'
+      fullPath: '/fila'
+      preLoaderRoute: typeof AuthenticatedFilaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/whatsapp': {
       id: '/_authenticated/whatsapp'
       path: '/whatsapp'
@@ -308,6 +327,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedDriveRoute: typeof AuthenticatedDriveRoute
+  AuthenticatedFilaRoute: typeof AuthenticatedFilaRoute
   AuthenticatedWhatsappRoute: typeof AuthenticatedWhatsappRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedPropostasIdRoute: typeof AuthenticatedPropostasIdRoute
@@ -323,6 +343,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedDriveRoute: AuthenticatedDriveRoute,
+  AuthenticatedFilaRoute: AuthenticatedFilaRoute,
   AuthenticatedWhatsappRoute: AuthenticatedWhatsappRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedPropostasIdRoute: AuthenticatedPropostasIdRoute,

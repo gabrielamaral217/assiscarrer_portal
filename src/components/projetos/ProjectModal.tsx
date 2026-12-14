@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { PROJECT_STATUS } from "@/lib/constants";
 import type { Profile, Project, ProjectStatus } from "@/lib/types/database";
-import { chavesProjeto } from "@/components/trabalho/equipe";
+import { chavesProjeto } from "@/components/projetos/equipe";
 
 const selectCls =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
