@@ -17,8 +17,20 @@ if (!token) {
 }
 
 const corpo = arquivos.map((a) => readFileSync(a, 'utf8')).join('\n;\n')
-if (/\b(commit|end|rollback)\s*;/i.test(corpo)) {
-  console.error('Recusado: o SQL contém commit/end/rollback, que encerraria a transação de teste e gravaria no banco. Remova essas linhas.')
+// Recusa qualquer comando que encerre a transação de teste (gravaria no banco).
+// Tira comentários, textos entre aspas e corpos $tag$…$tag$ (onde `end;` de plpgsql é legítimo)
+// e olha a primeira palavra de cada comando.
+const semCorpos = corpo
+  .replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, "''")
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .replace(/--[^\n]*/g, ' ')
+  .replace(/'(?:[^']|'')*'/g, "''")
+const encerra = semCorpos
+  .split(';')
+  .map((c) => c.trim().split(/\s+/)[0]?.toLowerCase())
+  .find((p) => ['commit', 'end', 'abort', 'rollback'].includes(p))
+if (encerra) {
+  console.error(`Recusado: o SQL contém "${encerra}", que encerraria a transação de teste e gravaria no banco.`)
   process.exit(1)
 }
 const query = `begin;\n${corpo}\n;\nrollback;\n`
