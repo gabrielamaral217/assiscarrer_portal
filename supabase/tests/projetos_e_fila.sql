@@ -135,6 +135,22 @@ begin
   if not recusou then raise exception 'FALHOU T7: arquiteta editou observação de demanda concluída'; end if;
 end $$;
 
+-- T7b: A tenta reescrever concluida_em da própria demanda concluída: valor não muda (ou recusado).
+do $$
+declare antes timestamptz; depois timestamptz;
+begin
+  select concluida_em into antes from public.tasks where id = '00000000-0000-4000-8000-0000000000f3';
+  begin
+    update public.tasks set concluida_em = timestamptz '2020-01-01 00:00:00+00'
+     where id = '00000000-0000-4000-8000-0000000000f3';
+  exception when others then null;
+  end;
+  select concluida_em into depois from public.tasks where id = '00000000-0000-4000-8000-0000000000f3';
+  if depois is distinct from antes then
+    raise exception 'FALHOU T7b: arquiteta reescreveu concluida_em (% -> %)', antes, depois;
+  end if;
+end $$;
+
 -- T10: A chama registrar_ajuste_cliente: recusado (P3 está entregue, então só o papel barra).
 do $$
 declare recusou boolean := false; r integer;

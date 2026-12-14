@@ -71,7 +71,7 @@ drop type public.project_status, public.task_status;
 -- ---------------------------------------------------------------------------
 -- Guarda da demanda
 -- ---------------------------------------------------------------------------
--- Sempre: concluida_em acompanha o status.
+-- Sempre: concluida_em acompanha o status e só o trigger a define.
 -- Arquiteta (logada e não gestora): só status e observação; só as quatro transições
 -- da fila; observação travada depois de concluída. Contexto server-side passa.
 create or replace function public.guarda_demanda()
@@ -83,6 +83,9 @@ begin
     new.concluida_em := now();
   elsif new.status <> 'concluida' then
     new.concluida_em := null;
+  else
+    -- concluída -> concluída: a data é do trigger, ninguém reescreve.
+    new.concluida_em := old.concluida_em;
   end if;
 
   if auth.uid() is null or public.has_role('{admin,marketing}') then
