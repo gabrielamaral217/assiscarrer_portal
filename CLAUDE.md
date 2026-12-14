@@ -16,14 +16,21 @@ npm run dev        # localhost:3123
 npm run test       # vitest
 npm run typecheck
 npm run build      # gera dist/client (_shell.html + assets)
+node scripts/sql-teste.mjs <arquivos.sql>   # roda SQL em produção dentro de begin…rollback (não grava)
 ```
+O token da Management API vem de `SUPABASE_ACCESS_TOKEN` (variável de ambiente); nunca imprimir.
+Testes do banco: `supabase/tests/projetos_e_fila.sql`.
 Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_BASE_PATH`
 (`/assiscarrer_portal/` no Pages, `/` local).
 
 ## Acesso / papéis
 - 3 papéis: `admin` (tudo + gestão de usuários), `marketing` (CRM, propostas, analytics,
-  relatórios, whatsapp), `arquiteta` (área de trabalho).
-- Matriz de acesso em `src/lib/acesso.ts` (`ACCESS_MATRIX` / `canAccess`).
+  relatórios, whatsapp), `arquiteta` ("Projetos e fila": dashboard, projetos, fila, drive).
+  "Gestor" = `admin` ou `marketing` (`has_role('{admin,marketing}')` no SQL, `canEditarProjeto(role)` no front).
+- Matriz de acesso em `src/lib/acesso.ts` (`ACCESS_MATRIX` / `canAccess`). Os módulos `projetos`
+  e `fila` (os três papéis) substituem o antigo `trabalho`.
+- Rotas: `/projetos`, `/projetos/$id`, `/fila` (a `/trabalho` não existe mais). O menu é em grupos
+  (Comercial, Projetos), montado por `montarMenu` em `src/lib/menu.ts`.
 - Guarda no cliente: rota `_authenticated` (`src/lib/guarda.ts`: `carregarContexto`, `exigirModulo`).
 - **Admin inicial:** criado pelo painel do Supabase (Authentication → Add user) e promovido
   com `update public.profiles set role = 'admin' where email = '...'`. Os demais usuários
@@ -32,10 +39,20 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
 ## Banco
 - Schema versionado em `supabase/migrations/` — toda mudança de banco entra como migration.
 - Tabelas: `profiles, leads, proposals, projects, project_updates, tasks, reports, integrations`.
+- `projects`: `etapa` (medicao_briefing … entregue, pausado), `rodada`, `caminho_rede`.
+  `tasks` = demandas da fila: tipo, prioridade, `data_revisao`, `data_cliente`, `observacao`,
+  `concluida_em` (preenchida pelo trigger, não pelo cliente).
+- Trigger `guarda_demanda`: arquiteta só muda `status` e `observacao` da própria demanda
+  (`assignee_id = auth.uid()`), só nas transições `a_fazer→fazendo`, `fazendo→em_revisao`,
+  `fazendo→a_fazer`, `em_revisao→fazendo`. Gestor faz tudo, inclusive concluir.
+- RPC `registrar_ajuste_cliente`: só gestor, só nas etapas com_cliente/executivo/revisao_executivo/entregue;
+  volta o projeto para `estudo_3d`, `rodada + 1` e grava em `project_updates`.
+- Migration `20261214000000_projetos_e_fila.sql`. Regras puras (fila, próximas ações, ajuste) em `src/lib/projetos.ts`.
 - RLS ativo em todas. Helpers SQL: `app_role()`, `is_admin()`.
 - Trigger `prevent_role_change` impede não-admin mudar papel; libera contexto server-side
   (quando `auth.uid()` é nulo).
-- Tipos gerados em `src/lib/types/database.ts` (regenerar após mudança de schema).
+- Tipos gerados em `src/lib/types/database.ts` (regenerar após mudança de schema: GET da Management API
+  `/types/typescript?included_schemas=public`; manter o bloco de aliases no fim do arquivo).
 - Buckets storage: `project-images`, `avatars` (públicos p/ leitura).
 
 ## Estrutura
