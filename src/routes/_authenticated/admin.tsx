@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/portal/PageHeader";
 import { Carregando } from "@/components/portal/Carregando";
 import { ChangeOwnPassword } from "@/components/admin/ChangeOwnPassword";
+import { ConexaoDrive } from "@/components/admin/ConexaoDrive";
 import { CreateUserForm } from "@/components/admin/CreateUserForm";
 import { UserRow } from "@/components/admin/UserRow";
 import { Card } from "@/components/ui/card";
@@ -31,9 +32,11 @@ function Admin() {
 
   return (
     <>
-      <PageHeader titulo="Administração" subtitulo="Usuários, papéis e acessos da equipe" />
+      <PageHeader titulo="Administração" subtitulo="Usuários, papéis, acessos e integrações" />
       <div className="space-y-6 p-8">
         <CreateUserForm />
+
+        <ConexaoDrive />
 
         <Card className="overflow-hidden">
           <div className="border-b border-border px-6 py-4">

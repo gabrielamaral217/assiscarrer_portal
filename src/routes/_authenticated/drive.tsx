@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChevronRight, ExternalLink, FileText, Folder } from "lucide-react";
 import { Carregando } from "@/components/portal/Carregando";
-import { ConnectCard, textoNaoConectado } from "@/components/portal/ConnectCard";
+import { ConnectCard } from "@/components/portal/ConnectCard";
 import { PageHeader } from "@/components/portal/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { listarArquivos } from "@/lib/drive";
@@ -99,11 +99,17 @@ function Drive() {
               )}
             </div>
           ) : !arquivos.data.configurado ? (
-            <ConnectCard
-              titulo="Conecte o Google Drive"
-              descricao="Navegue pelos arquivos do Drive direto no portal, sem trocar de aba."
-              detalhe={textoNaoConectado}
-            />
+            arquivos.data.motivo === "sem_pasta" ? (
+              <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+                O Drive está conectado, falta escolher a pasta raiz em Administração.
+              </p>
+            ) : (
+              <ConnectCard
+                titulo="Conecte o Google Drive"
+                descricao="Navegue pelos arquivos do Drive direto no portal, sem trocar de aba."
+                detalhe="O administrador conecta em Administração."
+              />
+            )
           ) : (
             <div className="space-y-3">
               <nav aria-label="Trilha de pastas" className="flex flex-wrap items-center gap-1 text-sm">
