@@ -169,6 +169,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          caminho_rede: string | null
           capa_url: string | null
           cliente: string | null
           created_at: string
@@ -176,15 +177,17 @@ export type Database = {
           descricao: string | null
           drive_folder_id: string | null
           drive_folder_url: string | null
+          etapa: Database["public"]["Enums"]["projeto_etapa"]
           id: string
           lead_id: string | null
           nome: string
           responsavel_id: string | null
-          status: Database["public"]["Enums"]["project_status"]
+          rodada: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          caminho_rede?: string | null
           capa_url?: string | null
           cliente?: string | null
           created_at?: string
@@ -192,14 +195,16 @@ export type Database = {
           descricao?: string | null
           drive_folder_id?: string | null
           drive_folder_url?: string | null
+          etapa?: Database["public"]["Enums"]["projeto_etapa"]
           id?: string
           lead_id?: string | null
           nome: string
           responsavel_id?: string | null
-          status?: Database["public"]["Enums"]["project_status"]
+          rodada?: number
           updated_at?: string
         }
         Update: {
+          caminho_rede?: string | null
           capa_url?: string | null
           cliente?: string | null
           created_at?: string
@@ -207,11 +212,12 @@ export type Database = {
           descricao?: string | null
           drive_folder_id?: string | null
           drive_folder_url?: string | null
+          etapa?: Database["public"]["Enums"]["projeto_etapa"]
           id?: string
           lead_id?: string | null
           nome?: string
           responsavel_id?: string | null
-          status?: Database["public"]["Enums"]["project_status"]
+          rodada?: number
           updated_at?: string
         }
         Relationships: [
@@ -330,39 +336,54 @@ export type Database = {
       }
       tasks: {
         Row: {
-          assignee_id: string | null
+          assignee_id: string
+          concluida_em: string | null
           created_at: string
+          data_cliente: string | null
+          data_revisao: string | null
           descricao: string | null
           id: string
+          observacao: string | null
           ordem: number
-          prazo: string | null
-          project_id: string | null
-          status: Database["public"]["Enums"]["task_status"]
+          prioridade: Database["public"]["Enums"]["demanda_prioridade"]
+          project_id: string
+          status: Database["public"]["Enums"]["demanda_status"]
+          tipo: Database["public"]["Enums"]["demanda_tipo"]
           titulo: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          assignee_id?: string | null
+          assignee_id: string
+          concluida_em?: string | null
           created_at?: string
+          data_cliente?: string | null
+          data_revisao?: string | null
           descricao?: string | null
           id?: string
+          observacao?: string | null
           ordem?: number
-          prazo?: string | null
-          project_id?: string | null
-          status?: Database["public"]["Enums"]["task_status"]
+          prioridade?: Database["public"]["Enums"]["demanda_prioridade"]
+          project_id: string
+          status?: Database["public"]["Enums"]["demanda_status"]
+          tipo?: Database["public"]["Enums"]["demanda_tipo"]
           titulo: string
           updated_at?: string
         }
         Update: {
-          assignee_id?: string | null
+          assignee_id?: string
+          concluida_em?: string | null
           created_at?: string
+          data_cliente?: string | null
+          data_revisao?: string | null
           descricao?: string | null
           id?: string
+          observacao?: string | null
           ordem?: number
-          prazo?: string | null
-          project_id?: string | null
-          status?: Database["public"]["Enums"]["task_status"]
+          prioridade?: Database["public"]["Enums"]["demanda_prioridade"]
+          project_id?: string
+          status?: Database["public"]["Enums"]["demanda_status"]
+          tipo?: Database["public"]["Enums"]["demanda_tipo"]
           titulo?: string
           updated_at?: string
         }
@@ -410,8 +431,18 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      registrar_ajuste_cliente: { Args: { p_projeto: string }; Returns: number }
     }
     Enums: {
+      demanda_prioridade: "urgente" | "alta" | "normal"
+      demanda_status: "a_fazer" | "fazendo" | "em_revisao" | "concluida"
+      demanda_tipo:
+        | "estudo_3d"
+        | "render"
+        | "apresentacao"
+        | "executivo"
+        | "ajuste"
+        | "outro"
       lead_status:
         | "novo"
         | "contatado"
@@ -419,14 +450,18 @@ export type Database = {
         | "proposta"
         | "ganho"
         | "perdido"
-      project_status:
-        | "briefing"
-        | "em_andamento"
-        | "revisao"
+      projeto_etapa:
+        | "medicao_briefing"
+        | "estudo_3d"
+        | "revisao_interna"
+        | "render"
+        | "apresentacao"
+        | "com_cliente"
+        | "executivo"
+        | "revisao_executivo"
         | "entregue"
         | "pausado"
       proposal_status: "rascunho" | "enviada" | "aceita" | "recusada"
-      task_status: "a_fazer" | "fazendo" | "concluido"
       user_role: "admin" | "marketing" | "arquiteta"
     }
     CompositeTypes: {
@@ -555,6 +590,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      demanda_prioridade: ["urgente", "alta", "normal"],
+      demanda_status: ["a_fazer", "fazendo", "em_revisao", "concluida"],
+      demanda_tipo: [
+        "estudo_3d",
+        "render",
+        "apresentacao",
+        "executivo",
+        "ajuste",
+        "outro",
+      ],
       lead_status: [
         "novo",
         "contatado",
@@ -563,15 +608,19 @@ export const Constants = {
         "ganho",
         "perdido",
       ],
-      project_status: [
-        "briefing",
-        "em_andamento",
-        "revisao",
+      projeto_etapa: [
+        "medicao_briefing",
+        "estudo_3d",
+        "revisao_interna",
+        "render",
+        "apresentacao",
+        "com_cliente",
+        "executivo",
+        "revisao_executivo",
         "entregue",
         "pausado",
       ],
       proposal_status: ["rascunho", "enviada", "aceita", "recusada"],
-      task_status: ["a_fazer", "fazendo", "concluido"],
       user_role: ["admin", "marketing", "arquiteta"],
     },
   },
@@ -579,9 +628,11 @@ export const Constants = {
 
 export type UserRole = Enums<"user_role">
 export type LeadStatus = Enums<"lead_status">
-export type ProjectStatus = Enums<"project_status">
 export type ProposalStatus = Enums<"proposal_status">
-export type TaskStatus = Enums<"task_status">
+export type ProjetoEtapa = Enums<"projeto_etapa">
+export type DemandaTipo = Enums<"demanda_tipo">
+export type DemandaPrioridade = Enums<"demanda_prioridade">
+export type DemandaStatus = Enums<"demanda_status">
 
 export type Profile = Tables<"profiles">
 export type Lead = Tables<"leads">
