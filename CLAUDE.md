@@ -19,7 +19,7 @@ npm run build      # gera dist/client (_shell.html + assets)
 node scripts/sql-teste.mjs <arquivos.sql>   # roda SQL em produção dentro de begin…rollback (não grava)
 ```
 O token da Management API vem de `SUPABASE_ACCESS_TOKEN` (variável de ambiente); nunca imprimir.
-Testes do banco: `supabase/tests/projetos_e_fila.sql`.
+Testes do banco: `supabase/tests/projetos_e_fila.sql` e `supabase/tests/ajustes_fila.sql`.
 Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_BASE_PATH`
 (`/assiscarrer_portal/` no Pages, `/` local).
 
@@ -47,6 +47,8 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
   `fazendo→a_fazer`, `em_revisao→fazendo`. Gestor faz tudo, inclusive concluir.
 - RPC `registrar_ajuste_cliente`: só gestor, só nas etapas com_cliente/executivo/revisao_executivo/entregue;
   volta o projeto para `estudo_3d`, `rodada + 1` e grava em `project_updates`.
+- `20261214010000_ajustes_fila.sql`: `tasks.assignee_id` com FK `restrict` (usuário com demandas não se apaga: desativar,
+  ou reatribuir antes), `concluida_em` também no insert, `project_updates` só o autor ou o gestor apaga.
 - Migration `20261214000000_projetos_e_fila.sql`. Regras puras (fila, próximas ações, ajuste) em `src/lib/projetos.ts`.
 - RLS ativo em todas. Helpers SQL: `app_role()`, `is_admin()`.
 - Trigger `prevent_role_change` impede não-admin mudar papel; libera contexto server-side
