@@ -7,6 +7,15 @@ fica na aba e nunca passa pelo servidor do portal.
 Quem prepara isso é a Profix, uma vez, no projeto de Cloud dela. Ninguém do escritório
 precisa mexer no Google Cloud.
 
+## Estado (14/12/2026)
+
+Feito no projeto **Profix Integracoes** (`profix-integracoes-9866`): API do Drive ativa, app
+"Portal Profix" Externo com `drive.readonly`, página inicial www.profixlab.com.br, domínio
+autorizado profixlab.com.br, cliente Web "Portal Assis Carrer (Drive)" e variable no GitHub.
+O app está em **Testando**: só entram os usuários de teste (Público-alvo → Add users). Para
+publicar, o Google exige o link de uma política de privacidade pública, que o site da Profix
+ainda não tem.
+
 ## 1. No Google Cloud da Profix
 
 1. Abra https://console.cloud.google.com no projeto da Profix (ou crie um, ex.: "Profix Portais").
