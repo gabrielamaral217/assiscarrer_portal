@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Users2, KanbanSquare, TrendingUp, CalendarClock } from "lucide-react";
+import { Users2, KanbanSquare, ListChecks, TrendingUp, CalendarClock } from "lucide-react";
 import { PageHeader } from "@/components/portal/PageHeader";
 import { StatusBadge } from "@/components/portal/StatusBadge";
 import { Carregando } from "@/components/portal/Carregando";
 import { supabase } from "@/integrations/supabase/client";
 import { canAccess } from "@/lib/acesso";
-import { LEAD_PIPELINE, LEAD_STATUS, PROJECT_STATUS } from "@/lib/constants";
-import { resumoDashboard } from "@/lib/metricas";
+import { LEAD_PIPELINE, LEAD_STATUS } from "@/lib/constants";
+import { resumoDashboard, resumoMinhasDemandas } from "@/lib/metricas";
+import { ETAPA_INFO } from "@/lib/projetos";
 import { formatBRL, formatDate } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -15,7 +16,8 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function Dashboard() {
-  const { profile } = Route.useRouteContext();
+  const { user, profile } = Route.useRouteContext();
+  const ehArquiteta = profile.role === "arquiteta";
   const verCrm = canAccess(profile.role, "crm");
 
   const leads = useQuery({
@@ -35,14 +37,27 @@ function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("projects")
-        .select("id, nome, cliente, status, data_entrega");
+        .select("id, nome, cliente, etapa, data_entrega");
       if (error) throw error;
       return data;
     },
   });
 
-  const erro = leads.error ?? projetos.error;
-  const carregando = projetos.isPending || (verCrm && leads.isPending);
+  const demandas = useQuery({
+    queryKey: ["dashboard-demandas"],
+    enabled: ehArquiteta,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tasks")
+        .select("id, status, prioridade, data_revisao, data_cliente, created_at, concluida_em, assignee_id")
+        .eq("assignee_id", user.id);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const erro = leads.error ?? projetos.error ?? demandas.error;
+  const carregando = projetos.isPending || (verCrm && leads.isPending) || (ehArquiteta && demandas.isPending);
   const primeiroNome = profile.nome.split(" ")[0] || "bem-vindo";
 
   let corpo;
@@ -58,6 +73,7 @@ function Dashboard() {
       { label: "Pipeline estimado", valor: formatBRL(r.pipeline), icon: TrendingUp, mostrar: verCrm },
       { label: "Projetos ativos", valor: String(r.projetosAtivos), icon: KanbanSquare, mostrar: true },
     ].filter((k) => k.mostrar);
+    const minhas = ehArquiteta ? resumoMinhasDemandas(demandas.data ?? [], user.id, new Date()) : null;
     const porId = new Map((projetos.data ?? []).map((p) => [p.id, p]));
 
     corpo = (
@@ -75,6 +91,20 @@ function Dashboard() {
               </div>
             );
           })}
+          {minhas && (
+            <Link to="/fila" className="rounded-xl border border-border bg-card p-5 hover:opacity-80">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Minhas demandas abertas</span>
+                <ListChecks size={18} className="text-brand-terracota" />
+              </div>
+              <p className="mt-3 font-serif text-3xl text-foreground">{minhas.abertas}</p>
+              {minhas.atrasadas > 0 && (
+                <p className="mt-1 text-xs font-medium text-red-600">
+                  {minhas.atrasadas} {minhas.atrasadas === 1 ? "atrasada" : "atrasadas"}
+                </p>
+              )}
+            </Link>
+          )}
         </div>
 
         <div className="rounded-xl border border-border bg-card p-6">
@@ -87,7 +117,7 @@ function Dashboard() {
               {r.proximasEntregas.map((p) => (
                 <li key={p.id}>
                   <Link
-                    to="/trabalho/$id"
+                    to="/projetos/$id"
                     params={{ id: p.id }}
                     className="flex items-center justify-between gap-4 py-3 hover:opacity-80"
                   >
@@ -97,8 +127,8 @@ function Dashboard() {
                     </div>
                     <div className="flex items-center gap-3">
                       <StatusBadge
-                        label={PROJECT_STATUS[p.status].label}
-                        color={PROJECT_STATUS[p.status].color}
+                        label={ETAPA_INFO[p.etapa].label}
+                        color={ETAPA_INFO[p.etapa].color}
                         tamanho="sm"
                       />
                       <span className="text-xs text-foreground/80">{formatDate(p.data_entrega)}</span>
