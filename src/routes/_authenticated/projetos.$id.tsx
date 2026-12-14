@@ -309,16 +309,18 @@ function ProjetoDetalhe() {
                         <p className="text-[11px] text-muted-foreground">{formatDate(u.created_at)}</p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      aria-label="Excluir atualização"
-                      onClick={() => {
-                        if (confirm("Excluir esta atualização?")) excluirAtualizacao.mutate(u.id);
-                      }}
-                      className="rounded p-1 text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {(gestor || u.autor_id === user.id) && (
+                      <button
+                        type="button"
+                        aria-label="Excluir atualização"
+                        onClick={() => {
+                          if (confirm("Excluir esta atualização?")) excluirAtualizacao.mutate(u.id);
+                        }}
+                        className="rounded p-1 text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
                   {u.texto && (
                     <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/80">{u.texto}</p>
