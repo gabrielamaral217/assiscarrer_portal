@@ -141,6 +141,13 @@ export function proximasAcoes(
   }
 }
 
+/** Observação ao devolver: "Devolvida: motivo" no topo, mantendo a nota anterior numa nova linha. */
+export function observacaoDevolvida(motivo: string, anterior: string | null): string {
+  const cabecalho = `Devolvida: ${motivo.trim()}`;
+  const nota = anterior?.trim();
+  return nota ? `${cabecalho}\n${nota}` : cabecalho;
+}
+
 export function opcoesResponsavel(
   equipe: Profile[],
   demandas: { assignee: Profile | null }[],

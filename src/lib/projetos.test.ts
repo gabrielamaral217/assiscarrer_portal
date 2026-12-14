@@ -3,6 +3,7 @@ import {
   ETAPAS,
   ETAPA_INFO,
   atrasada,
+  observacaoDevolvida,
   opcoesResponsavel,
   ordenarFila,
   podeAjustar,
@@ -134,5 +135,20 @@ describe("opcoesResponsavel", () => {
       { assignee: null },
     ]);
     expect(r.map((x) => x.nome)).toEqual(["Ana", "Bia", "Caio"]);
+  });
+});
+
+describe("observacaoDevolvida", () => {
+  it("sem nota anterior, só o motivo", () => {
+    expect(observacaoDevolvida("faltou a planta", null)).toBe("Devolvida: faltou a planta");
+    expect(observacaoDevolvida("faltou a planta", "  ")).toBe("Devolvida: faltou a planta");
+  });
+  it("com nota anterior, mantém a nota abaixo", () => {
+    expect(observacaoDevolvida("faltou a planta", "cliente quer piso claro")).toBe(
+      "Devolvida: faltou a planta\ncliente quer piso claro",
+    );
+  });
+  it("apara espaços do motivo e da nota", () => {
+    expect(observacaoDevolvida("  ajustar  ", "  nota  ")).toBe("Devolvida: ajustar\nnota");
   });
 });

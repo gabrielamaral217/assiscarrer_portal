@@ -107,7 +107,6 @@ function ProjetoDetalhe() {
 
   const invalidarProjeto = () => {
     for (const queryKey of chavesProjeto(id)) qc.invalidateQueries({ queryKey });
-    qc.invalidateQueries({ queryKey: ["fila"] });
   };
 
   const mudarEtapa = useMutation({

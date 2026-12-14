@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { canEditarProjeto } from "@/lib/acesso";
+import { observacaoDevolvida } from "@/lib/projetos";
 import type {
   DemandaPrioridade,
   DemandaStatus,
@@ -62,10 +63,10 @@ export function useProjetosOpcoes() {
 export function useMudarStatus() {
   const invalidar = useInvalidarDemandas();
   return useMutation({
-    mutationFn: async ({ id, para, motivo }: { id: string; para: DemandaStatus; motivo?: string }) => {
+    mutationFn: async ({ id, para, motivo, observacaoAnterior }: { id: string; para: DemandaStatus; motivo?: string; observacaoAnterior?: string | null }) => {
       const m = motivo?.trim();
       const payload: { status: DemandaStatus; observacao?: string } = { status: para };
-      if (m) payload.observacao = `Devolvida: ${m}`;
+      if (m) payload.observacao = observacaoDevolvida(m, observacaoAnterior ?? null);
       const { error } = await supabase.from("tasks").update(payload).eq("id", id);
       if (error) throw error;
     },

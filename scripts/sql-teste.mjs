@@ -17,6 +17,10 @@ if (!token) {
 }
 
 const corpo = arquivos.map((a) => readFileSync(a, 'utf8')).join('\n;\n')
+if (/\b(commit|end|rollback)\s*;/i.test(corpo)) {
+  console.error('Recusado: o SQL contém commit/end/rollback, que encerraria a transação de teste e gravaria no banco. Remova essas linhas.')
+  process.exit(1)
+}
 const query = `begin;\n${corpo}\n;\nrollback;\n`
 
 const resp = await fetch(`https://api.supabase.com/v1/projects/${PROJETO}/database/query`, {

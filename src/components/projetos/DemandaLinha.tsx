@@ -62,7 +62,7 @@ export function DemandaLinha({
     e.preventDefault();
     const m = motivo.trim();
     if (!m) return;
-    mudar.mutate({ id: demanda.id, para: "fazendo", motivo: m }, { onSuccess: () => setDevolvendo(false) });
+    mudar.mutate({ id: demanda.id, para: "fazendo", motivo: m, observacaoAnterior: demanda.observacao }, { onSuccess: () => setDevolvendo(false) });
   };
 
   return (

@@ -24,5 +24,5 @@ export const SELECT_PROJETO = "*, responsavel:profiles!projects_responsavel_id_f
 
 /** Chaves que mostram projetos (lista, detalhe, dashboard e select da demanda); invalidar todas ao salvar/excluir. */
 export function chavesProjeto(id?: string) {
-  return [["projetos"], ["projetos-dashboard"], ["projetos-opcoes"], id ? ["projeto", id] : ["projeto"]];
+  return [["projetos"], ["projetos-dashboard"], ["projetos-opcoes"], id ? ["projeto", id] : ["projeto"], ["fila"], ["demandas"]];
 }
