@@ -12,11 +12,50 @@ export interface ArquivoDrive {
   modificado: string;
 }
 
+export interface PastaDrive {
+  id: string;
+  nome: string;
+}
+
 export type ListarArquivosSaida =
-  | { configurado: false }
+  /** `sem_pasta`: conectado pelo portal, falta escolher a pasta raiz. */
+  | { configurado: false; motivo?: "sem_pasta" }
   | {
       configurado: true;
-      pasta: { id: string; nome: string };
-      caminho: { id: string; nome: string }[];
+      pasta: PastaDrive;
+      caminho: PastaDrive[];
       arquivos: ArquivoDrive[];
     };
+
+// --- Conexão pelo portal (só admin) ---
+
+export type StatusConexaoSaida =
+  /** `legado`: sem conexão pelo portal, mas os secrets antigos estão configurados. */
+  | { conectado: false; legado: boolean }
+  | { conectado: true; email: string | null; conectadoEm: string; pasta: PastaDrive | null };
+
+export interface IniciarConexaoEntrada {
+  voltar: string;
+}
+
+export interface IniciarConexaoSaida {
+  url: string;
+}
+
+export interface ListarPastasEntrada {
+  folderId?: string;
+}
+
+export interface ListarPastasSaida {
+  /** null = nível inicial (Meu Drive + drives compartilhados). */
+  pasta: PastaDrive | null;
+  pastas: (PastaDrive & { drive?: true })[];
+}
+
+export interface DefinirRaizEntrada {
+  folderId: string;
+}
+
+export interface DefinirRaizSaida {
+  pasta: PastaDrive;
+}
