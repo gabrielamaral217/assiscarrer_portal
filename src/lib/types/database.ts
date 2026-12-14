@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      google_conexao: {
+        Row: {
+          conectado_em: string
+          conectado_por: string | null
+          email: string | null
+          id: string
+          pasta_raiz_id: string | null
+          pasta_raiz_nome: string | null
+          refresh_token: string
+        }
+        ComputedFields: never
+        Insert: {
+          conectado_em?: string
+          conectado_por?: string | null
+          email?: string | null
+          id?: string
+          pasta_raiz_id?: string | null
+          pasta_raiz_nome?: string | null
+          refresh_token: string
+        }
+        Update: {
+          conectado_em?: string
+          conectado_por?: string | null
+          email?: string | null
+          id?: string
+          pasta_raiz_id?: string | null
+          pasta_raiz_nome?: string | null
+          refresh_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_conexao_conectado_por_fkey"
+            columns: ["conectado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_conexao_estado: {
+        Row: {
+          estado: string
+          expira_em: string
+          user_id: string
+          voltar: string
+        }
+        ComputedFields: never
+        Insert: {
+          estado: string
+          expira_em?: string
+          user_id: string
+          voltar: string
+        }
+        Update: {
+          estado?: string
+          expira_em?: string
+          user_id?: string
+          voltar?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_conexao_estado_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           ativo: boolean
@@ -625,6 +694,7 @@ export const Constants = {
     },
   },
 } as const
+
 
 export type UserRole = Enums<"user_role">
 export type LeadStatus = Enums<"lead_status">
