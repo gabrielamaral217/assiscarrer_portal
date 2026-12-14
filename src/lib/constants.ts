@@ -1,9 +1,7 @@
 import type { Modulo } from "@/lib/acesso";
 import type {
   LeadStatus,
-  ProjectStatus,
   ProposalStatus,
-  TaskStatus,
   UserRole,
 } from "@/lib/types/database";
 import {
@@ -36,14 +34,6 @@ export const LEAD_PIPELINE: LeadStatus[] = [
   "perdido",
 ];
 
-export const PROJECT_STATUS: Record<ProjectStatus, { label: string; color: string }> = {
-  briefing: { label: "Briefing", color: "#868e96" },
-  em_andamento: { label: "Em andamento", color: "#1971c2" },
-  revisao: { label: "Em revisão", color: "#e67700" },
-  entregue: { label: "Entregue", color: "#2f9e44" },
-  pausado: { label: "Pausado", color: "#e03131" },
-};
-
 export const PROPOSAL_STATUS: Record<ProposalStatus, { label: string; color: string }> = {
   rascunho: { label: "Rascunho", color: "#868e96" },
   enviada: { label: "Enviada", color: "#1971c2" },
@@ -58,13 +48,6 @@ export type ConteudoProposta = {
   prazo?: string;
   condicoes?: string;
 };
-
-export const TASK_STATUS: Record<TaskStatus, { label: string; color: string }> = {
-  a_fazer: { label: "A fazer", color: "#868e96" },
-  fazendo: { label: "Fazendo", color: "#1971c2" },
-  concluido: { label: "Concluído", color: "#2f9e44" },
-};
-export const TASK_PIPELINE: TaskStatus[] = ["a_fazer", "fazendo", "concluido"];
 
 export const ROLE_LABEL: Record<UserRole, string> = {
   admin: "Administrador",
