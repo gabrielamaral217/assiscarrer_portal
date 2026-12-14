@@ -157,3 +157,53 @@ export function opcoesResponsavel(
   for (const d of demandas) if (d.assignee && !mapa.has(d.assignee.id)) mapa.set(d.assignee.id, d.assignee);
   return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
+
+/** Campos do projeto que a lista usa para buscar, filtrar e ordenar. */
+export type ProjetoFiltravel = {
+  nome: string;
+  cliente: string | null;
+  etapa: ProjetoEtapa;
+  responsavel_id: string | null;
+  data_entrega: string | null;
+  created_at: string;
+};
+
+export type OrdemProjetos = "recentes" | "nome" | "entrega";
+
+export type FiltroProjetos = {
+  busca: string;
+  etapa: ProjetoEtapa | "todas";
+  cliente: string; // "todos" ou o nome do cliente
+  responsavel: string; // "todos", "sem" ou o id da pessoa
+  ordem: OrdemProjetos;
+};
+
+const semAcento = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+export function filtrarProjetos<P extends ProjetoFiltravel>(projetos: P[], f: FiltroProjetos): P[] {
+  const termo = semAcento(f.busca);
+  const r = projetos.filter(
+    (p) =>
+      (!termo || semAcento(`${p.nome} ${p.cliente ?? ""}`).includes(termo)) &&
+      (f.etapa === "todas" || p.etapa === f.etapa) &&
+      (f.cliente === "todos" || p.cliente === f.cliente) &&
+      (f.responsavel === "todos" ||
+        (f.responsavel === "sem" ? !p.responsavel_id : p.responsavel_id === f.responsavel)),
+  );
+  const porNome = (a: P, b: P) => a.nome.localeCompare(b.nome, "pt-BR");
+  if (f.ordem === "nome") return r.sort(porNome);
+  if (f.ordem === "entrega")
+    return r.sort((a, b) =>
+      a.data_entrega && b.data_entrega
+        ? a.data_entrega.localeCompare(b.data_entrega)
+        : a.data_entrega ? -1 : b.data_entrega ? 1 : porNome(a, b),
+    );
+  return r.sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export function clientesDosProjetos(projetos: { cliente: string | null }[]): string[] {
+  return [...new Set(projetos.map((p) => p.cliente).filter((c): c is string => !!c))].sort((a, b) =>
+    a.localeCompare(b, "pt-BR"),
+  );
+}

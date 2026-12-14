@@ -3,6 +3,8 @@ import {
   ETAPAS,
   ETAPA_INFO,
   atrasada,
+  clientesDosProjetos,
+  filtrarProjetos,
   observacaoDevolvida,
   opcoesResponsavel,
   ordenarFila,
@@ -150,5 +152,39 @@ describe("observacaoDevolvida", () => {
   });
   it("apara espaços do motivo e da nota", () => {
     expect(observacaoDevolvida("  ajustar  ", "  nota  ")).toBe("Devolvida: ajustar\nnota");
+  });
+});
+
+describe("filtrarProjetos", () => {
+  type P = Parameters<typeof filtrarProjetos>[0][number];
+  const p = (o: Partial<P>): P => ({
+    nome: "X", cliente: null, etapa: "medicao_briefing", responsavel_id: null,
+    data_entrega: null, created_at: "2026-12-01T00:00:00Z", ...o,
+  });
+  const lista = [
+    p({ nome: "Bosque do Imperador", cliente: "Carol e Guilherme", etapa: "executivo", responsavel_id: "u1", data_entrega: "2027-02-01", created_at: "2026-12-03T00:00:00Z" }),
+    p({ nome: "Andromeda", cliente: "Sapore Açaí", created_at: "2026-12-02T00:00:00Z" }),
+    p({ nome: "Colinas", cliente: "Sapore Gelato", responsavel_id: "u2", data_entrega: "2027-01-10", created_at: "2026-12-01T00:00:00Z" }),
+  ];
+  const base = { busca: "", etapa: "todas", cliente: "todos", responsavel: "todos", ordem: "recentes" } as const;
+  const nomes = (r: P[]) => r.map((x) => x.nome);
+
+  it("busca no nome e no cliente, sem acento nem caixa", () => {
+    expect(nomes(filtrarProjetos(lista, { ...base, busca: "acai" }))).toEqual(["Andromeda"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, busca: "  IMPERADOR " }))).toEqual(["Bosque do Imperador"]);
+  });
+  it("filtra por etapa, cliente e responsável (inclusive sem responsável)", () => {
+    expect(nomes(filtrarProjetos(lista, { ...base, etapa: "executivo" }))).toEqual(["Bosque do Imperador"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, cliente: "Sapore Gelato" }))).toEqual(["Colinas"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, responsavel: "sem" }))).toEqual(["Andromeda"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, responsavel: "u2" }))).toEqual(["Colinas"]);
+  });
+  it("ordena por recentes, nome e entrega (sem data no fim)", () => {
+    expect(nomes(filtrarProjetos(lista, base))).toEqual(["Bosque do Imperador", "Andromeda", "Colinas"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, ordem: "nome" }))).toEqual(["Andromeda", "Bosque do Imperador", "Colinas"]);
+    expect(nomes(filtrarProjetos(lista, { ...base, ordem: "entrega" }))).toEqual(["Colinas", "Bosque do Imperador", "Andromeda"]);
+  });
+  it("lista os clientes distintos em ordem", () => {
+    expect(clientesDosProjetos([...lista, p({ cliente: "Sapore Açaí" })])).toEqual(["Carol e Guilherme", "Sapore Açaí", "Sapore Gelato"]);
   });
 });
