@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESCOPO_DRIVE, jaConectou, lembrarConectado, pedirToken, type Gis } from "./googleAuth";
+import { ESCOPO_DRIVE, jaConectou, lembrarConectado, lerAcesso, limparAcesso, ouvirAcesso, pedirToken, salvarAcesso, type Gis } from "./googleAuth";
 
 function storageFalso() {
   const dados = new Map<string, string>();
@@ -24,7 +24,7 @@ describe("lembrarConectado / jaConectou", () => {
   });
 });
 
-function gisFalso(resposta: "ok" | "fechou" | "erro") {
+function gisFalso(resposta: "ok" | "fechou" | "erro" | "bloqueado") {
   const configs: Record<string, unknown>[] = [];
   const gis: Gis = {
     accounts: {
@@ -35,6 +35,7 @@ function gisFalso(resposta: "ok" | "fechou" | "erro") {
             requestAccessToken: () => {
               if (resposta === "ok") config.callback({ access_token: "tok", expires_in: 3599 });
               else if (resposta === "erro") config.callback({ error: "access_denied" });
+              else if (resposta === "bloqueado") config.error_callback?.({ type: "popup_failed_to_open" });
               else config.error_callback?.({ type: "popup_closed" });
             },
           };
@@ -63,5 +64,32 @@ describe("pedirToken", () => {
   it("rejeita quando o Google recusa", async () => {
     const { gis } = gisFalso("erro");
     await expect(pedirToken("cid", {}, gis)).rejects.toThrow("O Google não autorizou o acesso ao Drive.");
+  });
+});
+
+describe("pedirToken com popup bloqueado", () => {
+  it("explica que o navegador bloqueou a janela", async () => {
+    const { gis } = gisFalso("bloqueado");
+    await expect(pedirToken("cid", {}, gis)).rejects.toThrow(
+      "O navegador bloqueou a janela do Google. Libere janelas pop-up do portal e tente de novo.",
+    );
+  });
+});
+
+describe("acesso em memória da aba", () => {
+  it("sobrevive entre telas e some no logout, avisando quem ouve", () => {
+    limparAcesso();
+    let avisos = 0;
+    const parar = ouvirAcesso(() => avisos++);
+    expect(lerAcesso()).toBeNull();
+    salvarAcesso({ token: "tok", expiraEm: 10 });
+    expect(lerAcesso()).toEqual({ token: "tok", expiraEm: 10 });
+    limparAcesso();
+    expect(lerAcesso()).toBeNull();
+    expect(avisos).toBe(2);
+    parar();
+    salvarAcesso({ token: "x", expiraEm: 1 });
+    expect(avisos).toBe(2);
+    limparAcesso();
   });
 });

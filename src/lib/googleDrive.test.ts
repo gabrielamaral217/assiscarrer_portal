@@ -41,13 +41,15 @@ function resposta(corpo: unknown, status = 200) {
 }
 
 describe("listarPasta", () => {
-  it("segue as páginas, marca pastas e manda o token", async () => {
+  it("confere a pasta, segue as páginas, marca pastas e manda o token", async () => {
     const urls: string[] = [];
     const auth: (string | null)[] = [];
+    let paginas = 0;
     const fetcher = (url: RequestInfo | URL, init?: RequestInit) => {
       urls.push(String(url));
       auth.push(new Headers(init?.headers).get("authorization"));
-      return urls.length === 1
+      if (!String(url).includes("/files?")) return resposta({ mimeType: "application/vnd.google-apps.folder" });
+      return ++paginas === 1
         ? resposta({
             nextPageToken: "p2",
             files: [{ id: "a", name: "Pasta A", mimeType: "application/vnd.google-apps.folder" }],
@@ -61,12 +63,36 @@ describe("listarPasta", () => {
       { id: "a", nome: "Pasta A", mimeType: "application/vnd.google-apps.folder", link: "", modificado: "", pasta: true },
       { id: "b", nome: "planta.pdf", mimeType: "application/pdf", link: "https://x", modificado: "2026-12-01T10:00:00Z", pasta: false },
     ]);
-    expect(urls).toHaveLength(2);
-    expect(new URL(urls[0]).searchParams.get("q")).toBe(`'${ID}' in parents and trashed=false`);
-    expect(new URL(urls[0]).searchParams.get("pageSize")).toBe("1000");
-    expect(new URL(urls[0]).searchParams.get("includeItemsFromAllDrives")).toBe("true");
-    expect(new URL(urls[1]).searchParams.get("pageToken")).toBe("p2");
-    expect(auth).toEqual(["Bearer tok", "Bearer tok"]);
+    expect(urls).toHaveLength(3);
+    expect(new URL(urls[0]).pathname).toBe(`/drive/v3/files/${ID}`);
+    expect(new URL(urls[0]).searchParams.get("supportsAllDrives")).toBe("true");
+    expect(new URL(urls[1]).searchParams.get("q")).toBe(`'${ID}' in parents and trashed=false`);
+    expect(new URL(urls[1]).searchParams.get("pageSize")).toBe("1000");
+    expect(new URL(urls[1]).searchParams.get("includeItemsFromAllDrives")).toBe("true");
+    expect(new URL(urls[2]).searchParams.get("pageToken")).toBe("p2");
+    expect(auth).toEqual(["Bearer tok", "Bearer tok", "Bearer tok"]);
+  });
+
+  it("pasta que a pessoa não enxerga vira ErroDrive 404 antes de listar", async () => {
+    const urls: string[] = [];
+    const erro = await listarPasta("tok", ID, ((u: RequestInfo | URL) => {
+      urls.push(String(u));
+      return resposta({ error: {} }, 404);
+    }) as typeof fetch).catch((e) => e);
+    expect(erro).toBeInstanceOf(ErroDrive);
+    expect(erro.status).toBe(404);
+    expect(urls).toHaveLength(1);
+  });
+
+  it("link que aponta para arquivo (não pasta) vira ErroDrive 404", async () => {
+    const urls: string[] = [];
+    const erro = await listarPasta("tok", ID, ((u: RequestInfo | URL) => {
+      urls.push(String(u));
+      return resposta({ mimeType: "application/pdf" });
+    }) as typeof fetch).catch((e) => e);
+    expect(erro).toBeInstanceOf(ErroDrive);
+    expect(erro.status).toBe(404);
+    expect(urls).toHaveLength(1);
   });
 
   it("aceita root", async () => {

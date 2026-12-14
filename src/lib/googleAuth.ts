@@ -90,10 +90,42 @@ export function pedirToken(
           return reject(new Error("O Google não autorizou o acesso ao Drive."));
         resolve({ token: r.access_token, expiraEm: agora() + (r.expires_in ?? 3600) * 1000 });
       },
-      error_callback: () => reject(new Error("A janela do Google foi fechada.")),
+      error_callback: (e) =>
+        reject(
+          new Error(
+            e?.type === "popup_failed_to_open"
+              ? "O navegador bloqueou a janela do Google. Libere janelas pop-up do portal e tente de novo."
+              : "A janela do Google foi fechada.",
+          ),
+        ),
     });
     cliente.requestAccessToken();
   });
+}
+
+// Acesso da aba, fora do React: sobrevive à troca de tela e some no logout ou ao fechar a aba.
+export interface Acesso {
+  token: string;
+  expiraEm: number;
+}
+let acessoAtual: Acesso | null = null;
+const ouvintes = new Set<() => void>();
+
+export function lerAcesso(): Acesso | null {
+  return acessoAtual;
+}
+export function salvarAcesso(a: Acesso) {
+  acessoAtual = a;
+  ouvintes.forEach((f) => f());
+}
+export function limparAcesso() {
+  if (acessoAtual === null) return;
+  acessoAtual = null;
+  ouvintes.forEach((f) => f());
+}
+export function ouvirAcesso(f: () => void): () => void {
+  ouvintes.add(f);
+  return () => ouvintes.delete(f);
 }
 
 export function revogarToken(token: string, gis: Gis | undefined = window.google) {

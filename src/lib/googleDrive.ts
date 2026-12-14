@@ -54,9 +54,21 @@ function exigirId(id: string) {
   if (id !== "root" && !ID_VALIDO.test(id)) throw new ErroDrive(400, "Pasta inválida.");
 }
 
-/** Itens de uma pasta ("root" = Meu Drive), pastas primeiro, todas as páginas. */
+/**
+ * Itens de uma pasta ("root" = Meu Drive), pastas primeiro, todas as páginas.
+ * Antes de listar confere a pasta: sem acesso (ou link de arquivo) vira ErroDrive 404,
+ * porque a listagem por `in parents` devolveria só uma lista vazia.
+ */
 export async function listarPasta(token: string, pastaId: string, fetcher: typeof fetch = fetch): Promise<ItemDrive[]> {
   exigirId(pastaId);
+  if (pastaId !== "root") {
+    const meta = await get<{ mimeType?: string }>(
+      token,
+      `${API}/files/${pastaId}?fields=mimeType&supportsAllDrives=true`,
+      fetcher,
+    );
+    if (meta.mimeType !== MIME_PASTA) throw new ErroDrive(404, "Não é uma pasta do Google Drive.");
+  }
   const itens: ItemDrive[] = [];
   let pagina: string | undefined;
   do {
