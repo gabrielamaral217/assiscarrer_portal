@@ -1,8 +1,13 @@
 project_id = "jpthihuwerepwnlsrxxv"
 
-# As duas functions exigem sessão do portal; o papel é conferido no roteador.
+# analytics e drive exigem sessão do portal; o papel é conferido no roteador.
 [functions.analytics]
 verify_jwt = true
 
 [functions.drive]
 verify_jwt = true
+
+# Retorno do login do Google: o navegador chega sem sessão do portal; quem autentica
+# é o estado de uso único gravado por `drive.iniciarConexao`.
+[functions.drive-retorno]
+verify_jwt = false
