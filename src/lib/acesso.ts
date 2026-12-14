@@ -8,7 +8,8 @@ export type Modulo =
   | "analytics"
   | "relatorios"
   | "whatsapp"
-  | "trabalho"
+  | "projetos"
+  | "fila"
   | "drive"
   | "admin";
 
@@ -20,7 +21,8 @@ export const ACCESS_MATRIX: Record<Modulo, UserRole[]> = {
   analytics: ["admin", "marketing"],
   relatorios: ["admin", "marketing"],
   whatsapp: ["admin", "marketing"],
-  trabalho: ["admin", "marketing", "arquiteta"],
+  projetos: ["admin", "marketing", "arquiteta"],
+  fila: ["admin", "marketing", "arquiteta"],
   drive: ["admin", "marketing", "arquiteta"],
   admin: ["admin"],
 };

@@ -86,6 +86,6 @@ describe("exigirModulo", () => {
 
   it("papel com acesso passa", async () => {
     expect(await capturar(() => exigirModulo("crm")(ctx("marketing")))).toBeUndefined();
-    expect(await capturar(() => exigirModulo("trabalho")(ctx("arquiteta")))).toBeUndefined();
+    expect(await capturar(() => exigirModulo("projetos")(ctx("arquiteta")))).toBeUndefined();
   });
 });

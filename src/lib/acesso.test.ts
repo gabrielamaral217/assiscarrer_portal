@@ -4,7 +4,8 @@ import { canAccess, canEditarProjeto, destinoAposLogin, type Modulo } from "@/li
 describe("canAccess", () => {
   it("arquiteta só entra nos módulos de trabalho", () => {
     expect(canAccess("arquiteta", "crm")).toBe(false);
-    expect(canAccess("arquiteta", "trabalho")).toBe(true);
+    expect(canAccess("arquiteta", "projetos")).toBe(true);
+    expect(canAccess("arquiteta", "fila")).toBe(true);
     expect(canAccess("arquiteta", "drive")).toBe(true);
     expect(canAccess("arquiteta", "admin")).toBe(false);
   });
@@ -18,7 +19,7 @@ describe("canAccess", () => {
   it("admin entra em tudo", () => {
     const modulos: Modulo[] = [
       "dashboard", "crm", "propostas", "analytics", "relatorios",
-      "whatsapp", "trabalho", "drive", "admin",
+      "whatsapp", "projetos", "fila", "drive", "admin",
     ];
     for (const m of modulos) expect(canAccess("admin", m)).toBe(true);
   });

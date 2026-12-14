@@ -12,6 +12,7 @@ import {
   FileBarChart,
   MessageCircle,
   KanbanSquare,
+  ListTodo,
   HardDrive,
   Settings,
   type LucideIcon,
@@ -61,16 +62,28 @@ export type NavItem = {
   label: string;
   icon: LucideIcon;
   modulo: Modulo;
+  /** Itens consecutivos do mesmo grupo aparecem sob um título no menu. */
+  grupo?: "Comercial" | "Projetos";
+  /** Rótulo alternativo por papel (ex.: arquiteta vê "Minha fila"). */
+  labelPorPapel?: Partial<Record<UserRole, string>>;
 };
 
 export const NAV: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, modulo: "dashboard" },
-  { to: "/crm", label: "CRM / Leads", icon: Users2, modulo: "crm" },
-  { to: "/propostas", label: "Propostas", icon: FileText, modulo: "propostas" },
-  { to: "/analytics", label: "Analytics", icon: BarChart3, modulo: "analytics" },
-  { to: "/relatorios", label: "Relatórios", icon: FileBarChart, modulo: "relatorios" },
-  { to: "/whatsapp", label: "WhatsApp", icon: MessageCircle, modulo: "whatsapp" },
-  { to: "/trabalho", label: "Área de trabalho", icon: KanbanSquare, modulo: "trabalho" },
+  { to: "/crm", label: "CRM / Leads", grupo: "Comercial", icon: Users2, modulo: "crm" },
+  { to: "/propostas", label: "Propostas", grupo: "Comercial", icon: FileText, modulo: "propostas" },
+  { to: "/analytics", label: "Analytics", grupo: "Comercial", icon: BarChart3, modulo: "analytics" },
+  { to: "/relatorios", label: "Relatórios", grupo: "Comercial", icon: FileBarChart, modulo: "relatorios" },
+  { to: "/whatsapp", label: "WhatsApp", grupo: "Comercial", icon: MessageCircle, modulo: "whatsapp" },
+  {
+    to: "/fila",
+    label: "Fila de demandas",
+    labelPorPapel: { arquiteta: "Minha fila" },
+    grupo: "Projetos",
+    icon: ListTodo,
+    modulo: "fila",
+  },
+  { to: "/projetos", label: "Projetos", grupo: "Projetos", icon: KanbanSquare, modulo: "projetos" },
   { to: "/drive", label: "Google Drive", icon: HardDrive, modulo: "drive" },
   { to: "/admin", label: "Administração", icon: Settings, modulo: "admin" },
 ];
