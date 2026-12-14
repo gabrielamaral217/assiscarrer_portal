@@ -1,4 +1,4 @@
-# Publica as Edge Functions do Supabase (analytics, drive e drive-retorno).
+# Publica as Edge Functions do Supabase (analytics). O Drive roda no navegador.
 #
 # Separado do Pages: front e back têm ciclos diferentes, e um erro de build do front
 # não pode impedir a correção de uma função (nem o contrário).
@@ -54,5 +54,3 @@ jobs:
             exit 1
           fi
           supabase functions deploy analytics --project-ref "$PROJECT_REF" --use-api
-          supabase functions deploy drive --project-ref "$PROJECT_REF" --use-api
-          supabase functions deploy drive-retorno --project-ref "$PROJECT_REF" --use-api
