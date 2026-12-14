@@ -73,8 +73,8 @@ function Drive() {
           ) : (
             <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
               Nenhum projeto com pasta do Drive vinculada ainda. Vincule em{" "}
-              <Link to="/trabalho" className="text-brand-terracota underline">
-                Área de trabalho
+              <Link to="/projetos" className="text-brand-terracota underline">
+                Projetos
               </Link>{" "}
               e edite o projeto, no campo “Pasta no Google Drive”.
             </p>

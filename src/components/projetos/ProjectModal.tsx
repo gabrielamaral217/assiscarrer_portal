@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { PROJECT_STATUS } from "@/lib/constants";
-import type { Profile, Project, ProjectStatus } from "@/lib/types/database";
+import { ETAPAS, ETAPA_INFO } from "@/lib/projetos";
+import type { Profile, Project, ProjetoEtapa } from "@/lib/types/database";
 import { chavesProjeto } from "@/components/projetos/equipe";
 
 const selectCls =
@@ -43,10 +43,11 @@ export function ProjectModal({
         nome: txt("nome"),
         cliente: txt("cliente") || null,
         descricao: txt("descricao") || null,
-        status: (txt("status") || "briefing") as ProjectStatus,
+        etapa: (txt("etapa") || "medicao_briefing") as ProjetoEtapa,
         responsavel_id: txt("responsavel_id") || null,
         data_entrega: txt("data_entrega") || null,
         drive_folder_url: txt("drive_folder_url") || null,
+        caminho_rede: txt("caminho_rede") || null,
         capa_url: capa[0] ?? null,
       };
       if (!payload.nome) throw new Error("Informe o nome do projeto.");
@@ -87,11 +88,11 @@ export function ProjectModal({
             <Input id="cliente" name="cliente" defaultValue={projeto?.cliente ?? ""} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="status">Status</Label>
-            <select id="status" name="status" defaultValue={projeto?.status ?? "briefing"} className={selectCls}>
-              {Object.entries(PROJECT_STATUS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.label}
+            <Label htmlFor="etapa">Etapa</Label>
+            <select id="etapa" name="etapa" defaultValue={projeto?.etapa ?? "medicao_briefing"} className={selectCls}>
+              {ETAPAS.map((e) => (
+                <option key={e} value={e}>
+                  {ETAPA_INFO[e].label}
                 </option>
               ))}
             </select>
@@ -123,6 +124,15 @@ export function ProjectModal({
               name="drive_folder_url"
               placeholder="https://drive.google.com/…"
               defaultValue={projeto?.drive_folder_url ?? ""}
+            />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="caminho_rede">Caminho na rede</Label>
+            <Input
+              id="caminho_rede"
+              name="caminho_rede"
+              placeholder="\\servidor\projetos\…"
+              defaultValue={projeto?.caminho_rede ?? ""}
             />
           </div>
         </div>

@@ -18,12 +18,12 @@ import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/cr
 import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
 import { Route as AuthenticatedFilaRouteImport } from './routes/_authenticated/fila'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
+import { Route as AuthenticatedProjetosIndexRouteImport } from './routes/_authenticated/projetos.index'
+import { Route as AuthenticatedProjetosIdRouteImport } from './routes/_authenticated/projetos.$id'
 import { Route as AuthenticatedPropostasIndexRouteImport } from './routes/_authenticated/propostas.index'
 import { Route as AuthenticatedPropostasIdRouteImport } from './routes/_authenticated/propostas.$id'
 import { Route as AuthenticatedRelatoriosIndexRouteImport } from './routes/_authenticated/relatorios.index'
 import { Route as AuthenticatedRelatoriosIdRouteImport } from './routes/_authenticated/relatorios.$id'
-import { Route as AuthenticatedTrabalhoIndexRouteImport } from './routes/_authenticated/trabalho.index'
-import { Route as AuthenticatedTrabalhoIdRouteImport } from './routes/_authenticated/trabalho.$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -69,6 +69,17 @@ const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({
   path: '/whatsapp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProjetosIndexRoute =
+  AuthenticatedProjetosIndexRouteImport.update({
+    id: '/projetos/',
+    path: '/projetos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProjetosIdRoute = AuthenticatedProjetosIdRouteImport.update({
+  id: '/projetos/$id',
+  path: '/projetos/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPropostasIndexRoute =
   AuthenticatedPropostasIndexRouteImport.update({
     id: '/propostas/',
@@ -93,17 +104,6 @@ const AuthenticatedRelatoriosIdRoute =
     path: '/relatorios/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedTrabalhoIndexRoute =
-  AuthenticatedTrabalhoIndexRouteImport.update({
-    id: '/trabalho/',
-    path: '/trabalho/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedTrabalhoIdRoute = AuthenticatedTrabalhoIdRouteImport.update({
-  id: '/trabalho/$id',
-  path: '/trabalho/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -114,12 +114,12 @@ export interface FileRoutesByFullPath {
   '/drive': typeof AuthenticatedDriveRoute
   '/fila': typeof AuthenticatedFilaRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/projetos/$id': typeof AuthenticatedProjetosIdRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
   '/relatorios/$id': typeof AuthenticatedRelatoriosIdRoute
-  '/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
+  '/projetos/': typeof AuthenticatedProjetosIndexRoute
   '/propostas/': typeof AuthenticatedPropostasIndexRoute
   '/relatorios/': typeof AuthenticatedRelatoriosIndexRoute
-  '/trabalho/': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -130,12 +130,12 @@ export interface FileRoutesByTo {
   '/fila': typeof AuthenticatedFilaRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/': typeof AuthenticatedIndexRoute
+  '/projetos/$id': typeof AuthenticatedProjetosIdRoute
   '/propostas/$id': typeof AuthenticatedPropostasIdRoute
   '/relatorios/$id': typeof AuthenticatedRelatoriosIdRoute
-  '/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
+  '/projetos': typeof AuthenticatedProjetosIndexRoute
   '/propostas': typeof AuthenticatedPropostasIndexRoute
   '/relatorios': typeof AuthenticatedRelatoriosIndexRoute
-  '/trabalho': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -148,12 +148,12 @@ export interface FileRoutesById {
   '/_authenticated/fila': typeof AuthenticatedFilaRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/projetos/$id': typeof AuthenticatedProjetosIdRoute
   '/_authenticated/propostas/$id': typeof AuthenticatedPropostasIdRoute
   '/_authenticated/relatorios/$id': typeof AuthenticatedRelatoriosIdRoute
-  '/_authenticated/trabalho/$id': typeof AuthenticatedTrabalhoIdRoute
+  '/_authenticated/projetos/': typeof AuthenticatedProjetosIndexRoute
   '/_authenticated/propostas/': typeof AuthenticatedPropostasIndexRoute
   '/_authenticated/relatorios/': typeof AuthenticatedRelatoriosIndexRoute
-  '/_authenticated/trabalho/': typeof AuthenticatedTrabalhoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,12 +166,12 @@ export interface FileRouteTypes {
     | '/drive'
     | '/fila'
     | '/whatsapp'
+    | '/projetos/$id'
     | '/propostas/$id'
     | '/relatorios/$id'
-    | '/trabalho/$id'
+    | '/projetos/'
     | '/propostas/'
     | '/relatorios/'
-    | '/trabalho/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -182,12 +182,12 @@ export interface FileRouteTypes {
     | '/fila'
     | '/whatsapp'
     | '/'
+    | '/projetos/$id'
     | '/propostas/$id'
     | '/relatorios/$id'
-    | '/trabalho/$id'
+    | '/projetos'
     | '/propostas'
     | '/relatorios'
-    | '/trabalho'
   id:
     | '__root__'
     | '/_authenticated'
@@ -199,12 +199,12 @@ export interface FileRouteTypes {
     | '/_authenticated/fila'
     | '/_authenticated/whatsapp'
     | '/_authenticated/'
+    | '/_authenticated/projetos/$id'
     | '/_authenticated/propostas/$id'
     | '/_authenticated/relatorios/$id'
-    | '/_authenticated/trabalho/$id'
+    | '/_authenticated/projetos/'
     | '/_authenticated/propostas/'
     | '/_authenticated/relatorios/'
-    | '/_authenticated/trabalho/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -277,6 +277,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/projetos/': {
+      id: '/_authenticated/projetos/'
+      path: '/projetos'
+      fullPath: '/projetos/'
+      preLoaderRoute: typeof AuthenticatedProjetosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projetos/$id': {
+      id: '/_authenticated/projetos/$id'
+      path: '/projetos/$id'
+      fullPath: '/projetos/$id'
+      preLoaderRoute: typeof AuthenticatedProjetosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/propostas/': {
       id: '/_authenticated/propostas/'
       path: '/propostas'
@@ -305,20 +319,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/trabalho/': {
-      id: '/_authenticated/trabalho/'
-      path: '/trabalho'
-      fullPath: '/trabalho/'
-      preLoaderRoute: typeof AuthenticatedTrabalhoIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/trabalho/$id': {
-      id: '/_authenticated/trabalho/$id'
-      path: '/trabalho/$id'
-      fullPath: '/trabalho/$id'
-      preLoaderRoute: typeof AuthenticatedTrabalhoIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
@@ -330,12 +330,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFilaRoute: typeof AuthenticatedFilaRoute
   AuthenticatedWhatsappRoute: typeof AuthenticatedWhatsappRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedProjetosIdRoute: typeof AuthenticatedProjetosIdRoute
   AuthenticatedPropostasIdRoute: typeof AuthenticatedPropostasIdRoute
   AuthenticatedRelatoriosIdRoute: typeof AuthenticatedRelatoriosIdRoute
-  AuthenticatedTrabalhoIdRoute: typeof AuthenticatedTrabalhoIdRoute
+  AuthenticatedProjetosIndexRoute: typeof AuthenticatedProjetosIndexRoute
   AuthenticatedPropostasIndexRoute: typeof AuthenticatedPropostasIndexRoute
   AuthenticatedRelatoriosIndexRoute: typeof AuthenticatedRelatoriosIndexRoute
-  AuthenticatedTrabalhoIndexRoute: typeof AuthenticatedTrabalhoIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -346,12 +346,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFilaRoute: AuthenticatedFilaRoute,
   AuthenticatedWhatsappRoute: AuthenticatedWhatsappRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedProjetosIdRoute: AuthenticatedProjetosIdRoute,
   AuthenticatedPropostasIdRoute: AuthenticatedPropostasIdRoute,
   AuthenticatedRelatoriosIdRoute: AuthenticatedRelatoriosIdRoute,
-  AuthenticatedTrabalhoIdRoute: AuthenticatedTrabalhoIdRoute,
+  AuthenticatedProjetosIndexRoute: AuthenticatedProjetosIndexRoute,
   AuthenticatedPropostasIndexRoute: AuthenticatedPropostasIndexRoute,
   AuthenticatedRelatoriosIndexRoute: AuthenticatedRelatoriosIndexRoute,
-  AuthenticatedTrabalhoIndexRoute: AuthenticatedTrabalhoIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

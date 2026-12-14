@@ -22,7 +22,7 @@ export function ProjectHeaderActions({ projeto, equipe }: { projeto: Project; eq
     onSuccess: () => {
       for (const queryKey of chavesProjeto()) qc.invalidateQueries({ queryKey });
       toast.success("Projeto excluído.");
-      navigate({ to: "/trabalho" });
+      navigate({ to: "/projetos" });
     },
     onError: (e: Error) => toast.error(`Não foi possível excluir o projeto: ${e.message}`),
   });

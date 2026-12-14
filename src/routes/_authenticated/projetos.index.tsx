@@ -8,12 +8,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { canEditarProjeto } from "@/lib/acesso";
 import { exigirModulo } from "@/lib/guarda";
 
-export const Route = createFileRoute("/_authenticated/trabalho/")({
-  beforeLoad: exigirModulo("trabalho"),
-  component: Trabalho,
+export const Route = createFileRoute("/_authenticated/projetos/")({
+  beforeLoad: exigirModulo("projetos"),
+  component: Projetos,
 });
 
-function Trabalho() {
+function Projetos() {
   const { profile } = Route.useRouteContext();
   const projetos = useQuery({
     queryKey: ["projetos"],
@@ -30,7 +30,7 @@ function Trabalho() {
 
   return (
     <>
-      <PageHeader titulo="Área de trabalho" subtitulo="Projetos e demandas da equipe" />
+      <PageHeader titulo="Projetos" subtitulo="Etapas, rodadas e entregas" />
       <div className="p-8">
         {projetos.isPending ? (
           <Carregando />

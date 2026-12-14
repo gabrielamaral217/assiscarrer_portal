@@ -29,8 +29,7 @@ export function Sidebar({ profile, onSair }: { profile: Profile; onSair: () => v
               return (
                 <Link
                   key={item.to}
-                  // NAV traz rotas que ainda não existem; o cast fica restrito às rotas
-                  // já registradas (some quando todas as tasks entrarem).
+                  // NAV guarda `to` como string; todas as rotas dele existem no router.
                   to={item.to as keyof FileRoutesByTo}
                   activeOptions={{ exact: item.to === "/" }}
                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition hover:bg-muted"

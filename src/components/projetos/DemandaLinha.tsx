@@ -71,9 +71,8 @@ export function DemandaLinha({
         <div className="min-w-0 flex-1 basis-64">
           {mostrarProjeto && demanda.projeto && (
             <Link
-              // a rota /projetos/$id nasce na Task 5; até lá o tipo do router não a conhece
-              to={"/projetos/$id" as never}
-              params={{ id: demanda.projeto.id } as never}
+              to="/projetos/$id"
+              params={{ id: demanda.projeto.id }}
               className="text-[11px] font-medium uppercase tracking-wide text-brand-terracota hover:underline"
             >
               {demanda.projeto.nome}
