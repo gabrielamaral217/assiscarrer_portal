@@ -38,8 +38,7 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
 
 ## Banco
 - Schema versionado em `supabase/migrations/` — toda mudança de banco entra como migration.
-- Tabelas: `profiles, leads, proposals, projects, project_updates, tasks, reports, integrations`,
-  `google_conexao`, `google_conexao_estado`.
+- Tabelas: `profiles, leads, proposals, projects, project_updates, tasks, reports, integrations`.
 - `projects`: `etapa` (medicao_briefing … entregue, pausado), `rodada`, `caminho_rede`.
   `tasks` = demandas da fila: tipo, prioridade, `data_revisao`, `data_cliente`, `observacao`,
   `concluida_em` (preenchida pelo trigger, não pelo cliente).
@@ -63,20 +62,17 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
 - `src/components/{ui,portal}` — shadcn e moldura. `src/lib` — acesso, guarda, constants, utils, types.
 
 ## Integrações
-- GA4 Data API + Google Ads API (função `analytics`) e Google Drive (função `drive`) rodam só nas
-  Edge Functions. As credenciais Google e `DRIVE_ROOT_FOLDER_ID` são **secrets das Edge Functions**,
-  definidos com `supabase secrets set NOME=valor`; nunca vão para `.env.local`, para o front ou o git.
-- Secrets usados em `supabase/functions`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+- GA4 Data API + Google Ads API (função `analytics`) rodam só na Edge Function. As credenciais
+  Google são **secrets das Edge Functions** (`supabase secrets set NOME=valor`); nunca vão para
+  `.env.local`, para o front ou o git: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
   `GOOGLE_REFRESH_TOKEN`, `GA4_PROPERTY_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`,
-  `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `DRIVE_ROOT_FOLDER_ID`, `PORTAL_ORIGIN`. (`SUPABASE_URL`,
-  `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` o Supabase injeta sozinho.)
-- Sem secret configurado, a integração responde `configurado: false` em vez de falhar.
-- **Drive conectado pelo portal** (Administração → Google Drive): o admin faz login no Google e
-  escolhe a pasta raiz. O refresh token fica em `google_conexao` (RLS sem policy: só service role);
-  o estado anti-CSRF em `google_conexao_estado` (10 min, uso único). O Google volta para a function
-  `drive-retorno` (`verify_jwt = false`). A conexão do portal tem prioridade sobre
-  `GOOGLE_REFRESH_TOKEN` + `DRIVE_ROOT_FOLDER_ID`; o Analytics continua só com os secrets.
-  Precisa de `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; passo a passo em `docs/guia-conectar-drive.md`.
+  `GOOGLE_ADS_LOGIN_CUSTOMER_ID`. Sem secret, responde `configurado: false` em vez de falhar.
+- **Google Drive por pessoa, só no navegador** (desde 14/12/2026): cada um conecta o próprio Drive
+  na tela Google Drive (Google Identity Services, escopo `drive.readonly`). O access token vive só
+  na memória da aba (`src/lib/useGoogleDrive.ts`); no `localStorage` só a marca
+  `assiscarrer.drive.conectado`. **Nunca** levar o token ou dados do Drive para o servidor: com escopo
+  restrito isso obrigaria a avaliação de segurança paga do Google. App OAuth no Cloud da Profix,
+  ID em `VITE_GOOGLE_CLIENT_ID` (variable do GitHub, pública). Guia em `docs/guia-conectar-drive.md`.
 - WhatsApp: planejado p/ fase futura.
 
 ## Convenções
@@ -86,9 +82,9 @@ Env do front (`.env.local`, só valores públicos): `VITE_SUPABASE_URL`, `VITE_S
 - Pages (`.github/workflows/pages.yml`) roda em todo push para `main`; Edge Functions
   (`functions.yml`) só quando muda `supabase/functions/**`, `supabase/config.toml` ou o próprio
   workflow (ou manualmente).
-- GitHub, variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_REF`
+- GitHub, variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_REF`, `VITE_GOOGLE_CLIENT_ID`
   (opcionais: `PORTAL_BASE_PATH`, `PORTAL_URL`). Secret: `SUPABASE_ACCESS_TOKEN`.
-- Secrets das Edge Functions (`PORTAL_ORIGIN`, os do Google, `DRIVE_ROOT_FOLDER_ID`) entram por
+- Secrets das Edge Functions (os do Google para o Analytics) entram por
   `supabase secrets set`, nunca em arquivos.
 - Teste local do build estático: `VITE_BASE_PATH=/assiscarrer_portal/ npm run build`, copiar
   `dist/client/_shell.html` para `index.html` e `404.html`, `node scripts/servir-dist.mjs`.

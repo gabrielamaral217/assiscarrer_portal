@@ -1,5 +1,7 @@
 # Conectar o Google Drive pelo portal (desenho curto)
 
+> **Substituído** por `2026-12-14-drive-por-pessoa-design.md` (Drive por pessoa, no navegador).
+
 ## Por quê
 Hoje o Drive do portal só funciona com três secrets gravados à mão nas Edge Functions
 (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`) mais `DRIVE_ROOT_FOLDER_ID`.

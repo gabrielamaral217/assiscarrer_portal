@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Sidebar } from "@/components/portal/Sidebar";
+import { limparAcesso } from "@/lib/googleAuth";
 
 /** Moldura do portal: menu à esquerda, conteúdo à direita. Vive na rota `_authenticated`. */
 export function PortalShell({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
   async function sair() {
     await supabase.auth.signOut();
     queryClient.clear();
+    limparAcesso(); // token do Google Drive da aba
     await navigate({ to: "/login" });
   }
 

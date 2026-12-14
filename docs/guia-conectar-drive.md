@@ -1,64 +1,60 @@
-# Conectar o Google Drive ao portal
+# Google Drive no portal: app OAuth da Profix
 
-É feito uma vez só. Depois disso, trocar de conta ou de pasta é feito em Administração.
+Cada pessoa conecta o próprio Google Drive na tela **Google Drive** do portal e navega com as
+próprias permissões. O portal só lê, e a conversa com o Google acontece no navegador: o token
+fica na aba e nunca passa pelo servidor do portal.
 
-## 1. Criar o app no Google Cloud (uns 5 minutos)
+Quem prepara isso é a Profix, uma vez, no projeto de Cloud dela. Ninguém do escritório
+precisa mexer no Google Cloud.
 
-Use a conta Google do escritório, a mesma que enxerga as pastas de projeto.
+## Estado (14/12/2026)
 
-1. Abra https://console.cloud.google.com e crie um projeto (ex.: "Portal Assis Carrer").
-2. **Ative a API do Drive:** menu ☰ → APIs e serviços → Biblioteca → procure
-   "Google Drive API" → Ativar.
-3. **Tela de consentimento:** APIs e serviços → Tela de consentimento OAuth (ou
-   "Google Auth Platform" → Branding):
-   - Tipo de usuário: **Externo** (se o escritório usar Google Workspace, pode escolher
-     **Interno** e pular o passo de publicar).
-   - Nome do app: "Portal Assis Carrer"; e-mails de suporte e de contato: o do escritório.
-   - Escopos (Data Access): adicione `.../auth/drive.readonly`.
-   - **Público → Publicar app** ("Em produção"). Em modo de teste o Google derruba a
-     conexão a cada 7 dias. O aviso de "app não verificado" aparece só para quem conecta;
-     clique em "Avançado → Acessar Portal Assis Carrer".
-4. **Credenciais:** APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth:
+Feito no projeto **Profix Integracoes** (`profix-integracoes-9866`): API do Drive ativa, app
+"Portal Profix" Externo com `drive.readonly`, página inicial www.profixlab.com.br, domínio
+autorizado profixlab.com.br, cliente Web "Portal Assis Carrer (Drive)" e variable no GitHub.
+O app está em **Testando**: só entram os usuários de teste (Público-alvo → Add users). Para
+publicar, o Google exige o link de uma política de privacidade pública, que o site da Profix
+ainda não tem.
+
+## 1. No Google Cloud da Profix
+
+1. Abra https://console.cloud.google.com no projeto da Profix (ou crie um, ex.: "Profix Portais").
+2. **Ative a API do Drive:** APIs e serviços → Biblioteca → "Google Drive API" → Ativar.
+3. **Tela de consentimento** (Google Auth Platform):
+   - Branding: nome do app (ex.: "Portal Profix"), e-mail de suporte, logotipo opcional.
+   - Público: **Externo**. Os usuários da Assis Carrer são de fora da organização da Profix.
+   - Data Access: adicione o escopo `https://www.googleapis.com/auth/drive.readonly`.
+   - Público → **Publicar app** ("Em produção").
+4. **Credenciais** → Criar credenciais → ID do cliente OAuth:
    - Tipo: **Aplicativo da Web**.
-   - URIs de redirecionamento autorizados, exatamente:
-     `https://jpthihuwerepwnlsrxxv.supabase.co/functions/v1/drive-retorno`
-   - Criar. Anote o **ID do cliente** e a **chave secreta do cliente** (não mande por chat).
+   - Origens JavaScript autorizadas:
+     `https://gabrielamaral217.github.io` e `http://localhost:3123`.
+   - URIs de redirecionamento: nenhum (o login é por popup).
+   - Criar e copiar só o **ID do cliente**. O portal não usa a chave secreta.
 
-> **Analytics/Ads:** eles usam o mesmo app do Google (`GOOGLE_CLIENT_ID`). Se um dia o
-> `GOOGLE_REFRESH_TOKEN` deles já estiver gravado, não crie um app novo: use o mesmo, porque o
-> token só vale para o app que o gerou. E, se for a mesma conta Google, remover o acesso do portal
-> em myaccount.google.com/permissions derruba os dois.
+## 2. No GitHub do portal
 
-## 2. Gravar no Supabase
+Settings → Secrets and variables → Actions → **Variables** → New variable:
+`VITE_GOOGLE_CLIENT_ID` = o ID do cliente. O ID é público por natureza (vai no navegador),
+então pode ser variable, não secret. Depois rode o workflow do Pages de novo (ou faça um push).
 
-No PowerShell, na pasta do portal, com o Supabase CLI logado:
+Para testar localmente, ponha a mesma linha no `.env.local`.
 
-```powershell
-npx supabase secrets set GOOGLE_CLIENT_ID=cole-o-id --project-ref jpthihuwerepwnlsrxxv
-```
+## 3. Verificação do Google
 
-```powershell
-npx supabase secrets set GOOGLE_CLIENT_SECRET=cole-a-chave --project-ref jpthihuwerepwnlsrxxv
-```
-
-Ou pelo painel: Supabase → Edge Functions → Secrets → Add new secret.
-
-## 3. Conectar no portal
-
-1. Entre como admin → **Administração** → cartão **Google Drive** → **Conectar Google Drive**.
-2. Faça login com a conta do escritório e aceite.
-3. De volta ao portal, clique em **Escolher pasta**, entre na pasta que reúne os projetos e
-   clique em **Usar esta pasta**.
-
-Pronto: a tela **Google Drive** do portal passa a mostrar essa pasta para toda a equipe.
+- **Sem verificação** (dá para começar já): quem conecta vê o aviso "O Google não verificou
+  este app" e clica em "Avançado → Acessar". Limite de **100 usuários** no projeto inteiro
+  da Profix, somando todos os clientes.
+- **Com verificação** (para vender a outros escritórios): o Google pede página inicial e política
+  de privacidade num domínio verificado da Profix, e um vídeo mostrando o uso do escopo. Como o
+  portal acessa o Drive só no navegador, sem guardar nem transmitir dados pelo servidor, a
+  avaliação de segurança paga não se aplica.
 
 ## Se der errado
 
-- "Falta configurar o app do Google": os dois secrets do passo 2 não estão gravados.
-- "O Google não liberou o acesso contínuo": remova o acesso do portal em
-  https://myaccount.google.com/permissions e conecte de novo.
-- "Reconecte o Google Drive em Administração": a autorização foi revogada ou venceu
-  (app ainda em modo de teste). Publique o app (passo 1.3) e conecte de novo.
-- "Endereço de retorno inválido": o secret `PORTAL_ORIGIN` precisa ter a origem do portal
-  sem caminho (`https://gabrielamaral217.github.io`).
-- Erro `redirect_uri_mismatch` na tela do Google: o URI do passo 1.4 não está idêntico.
+- "O Google Drive ainda não foi habilitado no portal": falta a variable do passo 2, ou o
+  Pages não foi publicado depois dela.
+- Erro `origin_mismatch` no popup: a origem do passo 1.4 não está idêntica (sem barra no fim).
+- "A janela do Google foi fechada": a pessoa fechou o popup; é só clicar de novo.
+- Popup não abre: o navegador está bloqueando popups do portal.
+- "Você não tem acesso a esta pasta": a conta Google da pessoa não tem acesso; peça no Google.
