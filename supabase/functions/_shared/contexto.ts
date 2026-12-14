@@ -21,14 +21,8 @@ export interface Contexto {
   claims: Record<string, unknown>;
 }
 
-export class ErroHttp extends Error {
-  constructor(
-    readonly status: number,
-    mensagem: string,
-  ) {
-    super(mensagem);
-  }
-}
+import { ErroHttp } from "./erros.ts";
+export { ErroHttp };
 
 /** Valida o Bearer token e devolve o contexto (token válido e com `sub`). */
 export async function autenticar(req: Request): Promise<Contexto> {

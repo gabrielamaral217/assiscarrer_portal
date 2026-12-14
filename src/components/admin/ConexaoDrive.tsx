@@ -106,7 +106,11 @@ export function ConexaoDrive() {
                   variant="outline"
                   disabled={desconectar.isPending}
                   onClick={() => {
-                    if (confirm("Desconectar o Google Drive? O Drive some do portal até conectar de novo."))
+                    if (
+                      confirm(
+                        "Desconectar o Google Drive? O portal deixa de usar esta conta até alguém conectar de novo.",
+                      )
+                    )
                       desconectar.mutate();
                   }}
                 >

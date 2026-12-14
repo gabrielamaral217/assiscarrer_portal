@@ -20,7 +20,7 @@ Deno.test("urlAutorizacao traz os parâmetros fixos, o estado e o retorno", () =
   assertEquals(p.get("response_type"), "code");
   assertEquals(p.get("access_type"), "offline");
   assertEquals(p.get("prompt"), "consent");
-  assertEquals(p.get("include_granted_scopes"), "true");
+  assertEquals(p.get("include_granted_scopes"), null);
   assertEquals(p.get("scope"), ESCOPOS_DRIVE);
   assertEquals(ESCOPOS_DRIVE, "https://www.googleapis.com/auth/drive.readonly openid email");
 });

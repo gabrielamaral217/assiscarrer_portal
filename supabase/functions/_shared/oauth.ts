@@ -11,7 +11,6 @@ export function urlAutorizacao(p: { clientId: string; redirectUri: string; estad
     scope: ESCOPOS_DRIVE,
     access_type: "offline",
     prompt: "consent",
-    include_granted_scopes: "true",
     state: p.estado,
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;

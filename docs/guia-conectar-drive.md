@@ -24,6 +24,11 @@ Use a conta Google do escritório, a mesma que enxerga as pastas de projeto.
      `https://jpthihuwerepwnlsrxxv.supabase.co/functions/v1/drive-retorno`
    - Criar. Anote o **ID do cliente** e a **chave secreta do cliente** (não mande por chat).
 
+> **Analytics/Ads:** eles usam o mesmo app do Google (`GOOGLE_CLIENT_ID`). Se um dia o
+> `GOOGLE_REFRESH_TOKEN` deles já estiver gravado, não crie um app novo: use o mesmo, porque o
+> token só vale para o app que o gerou. E, se for a mesma conta Google, remover o acesso do portal
+> em myaccount.google.com/permissions derruba os dois.
+
 ## 2. Gravar no Supabase
 
 No PowerShell, na pasta do portal, com o Supabase CLI logado:
@@ -54,4 +59,6 @@ Pronto: a tela **Google Drive** do portal passa a mostrar essa pasta para toda a
   https://myaccount.google.com/permissions e conecte de novo.
 - "Reconecte o Google Drive em Administração": a autorização foi revogada ou venceu
   (app ainda em modo de teste). Publique o app (passo 1.3) e conecte de novo.
+- "Endereço de retorno inválido": o secret `PORTAL_ORIGIN` precisa ter a origem do portal
+  sem caminho (`https://gabrielamaral217.github.io`).
 - Erro `redirect_uri_mismatch` na tela do Google: o URI do passo 1.4 não está idêntico.

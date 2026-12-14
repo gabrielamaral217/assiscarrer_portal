@@ -1,11 +1,22 @@
 // Acesso Google por REST: troca o refresh token por access token.
 // Nunca loga nem devolve tokens ou o corpo que contenha credenciais.
-import { ErroHttp } from "./contexto.ts";
+import { ErroHttp } from "./erros.ts";
 
-/** Troca um refresh token por access token com o app OAuth dos secrets. */
-export async function trocarRefresh(refresh: string): Promise<string> {
-  const id = Deno.env.get("GOOGLE_CLIENT_ID");
-  const secret = Deno.env.get("GOOGLE_CLIENT_SECRET");
+type Env = (nome: string) => string | undefined;
+const envReal: Env = (nome) => Deno.env.get(nome);
+
+/**
+ * Troca um refresh token por access token com o app OAuth dos secrets.
+ * `mensagemRevogado` é o texto quando o Google responde `invalid_grant` (token revogado
+ * ou vencido): cada integração diz ao usuário o próprio caminho para reconectar.
+ */
+export async function trocarRefresh(
+  refresh: string,
+  mensagemRevogado = "Falha ao autenticar no Google.",
+  env: Env = envReal,
+): Promise<string> {
+  const id = env("GOOGLE_CLIENT_ID");
+  const secret = env("GOOGLE_CLIENT_SECRET");
   if (!id || !secret) throw new ErroHttp(412, "App do Google não configurado.");
 
   const res = await fetch("https://oauth2.googleapis.com/token", {
@@ -22,8 +33,7 @@ export async function trocarRefresh(refresh: string): Promise<string> {
     const corpo = await res.text().catch(() => "");
     // O corpo de erro do Google não traz o token; só o código do erro.
     console.error("[google] token", res.status, corpo);
-    if (corpo.includes("invalid_grant"))
-      throw new ErroHttp(502, "Reconecte o Google Drive em Administração.");
+    if (corpo.includes("invalid_grant")) throw new ErroHttp(502, mensagemRevogado);
     throw new ErroHttp(502, "Falha ao autenticar no Google.");
   }
   const corpo = (await res.json()) as { access_token?: string };
@@ -32,12 +42,12 @@ export async function trocarRefresh(refresh: string): Promise<string> {
 }
 
 /** Access token dos secrets (usado pelo Analytics). Sem secrets, null. */
-export async function accessToken(): Promise<string | null> {
-  const id = Deno.env.get("GOOGLE_CLIENT_ID");
-  const secret = Deno.env.get("GOOGLE_CLIENT_SECRET");
-  const refresh = Deno.env.get("GOOGLE_REFRESH_TOKEN");
+export async function accessToken(env: Env = envReal): Promise<string | null> {
+  const id = env("GOOGLE_CLIENT_ID");
+  const secret = env("GOOGLE_CLIENT_SECRET");
+  const refresh = env("GOOGLE_REFRESH_TOKEN");
   if (!id || !secret || !refresh) return null;
-  return await trocarRefresh(refresh);
+  return await trocarRefresh(refresh, undefined, env);
 }
 
 /** Chama uma API Google; em erro, loga o corpo cru e lança ErroHttp 502 com `mensagem`. */

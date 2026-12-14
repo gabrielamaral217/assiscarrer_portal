@@ -12,6 +12,15 @@ export interface FonteDrive {
   raiz: string | null;
 }
 
+/**
+ * Revogar no Google derruba a autorização inteira da conta naquele app. Se o Analytics
+ * usa um refresh dos secrets (possivelmente da mesma conta), o desconectar só apaga a
+ * conexão do portal.
+ */
+export function deveRevogar(env: (nome: string) => string | undefined): boolean {
+  return !env("GOOGLE_REFRESH_TOKEN");
+}
+
 export function fonteDrive(
   conexao: ConexaoGravada | null,
   env: (nome: string) => string | undefined,

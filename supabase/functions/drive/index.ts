@@ -22,12 +22,13 @@ import type {
   ListarPastasSaida,
   StatusConexaoSaida,
 } from "../_shared/contratos/drive.ts";
-import { fonteDrive, type ConexaoGravada } from "./conexao.ts";
+import { deveRevogar, fonteDrive, type ConexaoGravada } from "./conexao.ts";
 import { caminhoAteRaiz } from "./raiz.ts";
 
 const API = "https://www.googleapis.com/drive/v3";
 const MSG = "Falha ao consultar o Google Drive.";
 const PASTA = "application/vnd.google-apps.folder";
+const RECONECTE = "Reconecte o Google Drive em Administração.";
 const comum = "supportsAllDrives=true";
 
 interface Meta {
@@ -65,7 +66,7 @@ function cliente(token: string) {
 async function tokenDaConexao(): Promise<{ token: string; conexao: LinhaConexao }> {
   const conexao = await lerConexao();
   if (!conexao) throw new ErroHttp(409, "O Google Drive não está conectado.");
-  return { token: await trocarRefresh(conexao.refresh_token), conexao };
+  return { token: await trocarRefresh(conexao.refresh_token, RECONECTE), conexao };
 }
 
 // ---------------------------------------------------------------------------
@@ -78,7 +79,7 @@ const listarArquivos: Acao<ListarArquivosEntrada, ListarArquivosSaida> = async (
   if (!fonte) return { configurado: false };
   if (!fonte.raiz) return { configurado: false, motivo: "sem_pasta" };
   const raiz = fonte.raiz;
-  const token = await trocarRefresh(fonte.refresh);
+  const token = await trocarRefresh(fonte.refresh, RECONECTE);
 
   const folderId = dados?.folderId || raiz;
   exigirIdValido(folderId);
@@ -229,7 +230,7 @@ const desconectar: Acao<void, { ok: true }> = async ({ ctx }) => {
   const conexao = await lerConexao();
   if (conexao) {
     // Melhor esforço: mesmo se o Google recusar, a conexão sai do portal.
-    await fetch("https://oauth2.googleapis.com/revoke", {
+    if (deveRevogar((k) => Deno.env.get(k))) await fetch("https://oauth2.googleapis.com/revoke", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ token: conexao.refresh_token }),
