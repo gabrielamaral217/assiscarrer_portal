@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PlugZap } from "lucide-react";
 
 /** Cartão de integração não ligada (ou com erro). Sem nomes de secrets na tela. */
@@ -5,10 +6,13 @@ export function ConnectCard({
   titulo,
   descricao,
   detalhe,
+  acao,
 }: {
   titulo: string;
   descricao: string;
   detalhe?: string;
+  /** Botão opcional (ex.: conectar). */
+  acao?: ReactNode;
 }) {
   return (
     <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
@@ -18,6 +22,7 @@ export function ConnectCard({
       <h3 className="font-serif text-lg text-foreground">{titulo}</h3>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{descricao}</p>
       {detalhe && <p className="mx-auto mt-2 max-w-md text-xs text-muted-foreground">{detalhe}</p>}
+      {acao && <div className="mt-5 flex justify-center">{acao}</div>}
     </div>
   );
 }
